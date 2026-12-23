@@ -31,7 +31,7 @@ DBCubby 是一个又轻又快的数据库客户端，支持 MySQL、PostgreSQL�
 
 AI 是可选的，不设置也能用别的功能。问答和 AI 写查询用你自己选的 AI：本机的 Claude Code、Claude API，或者 Ollama 这类 OpenAI 兼容接口；默认只发结构和说明，不发数据。Claude Code、Cursor 这些 AI 工具也可以经 DBCubby 读库，但要你一个连接一个连接地打开，写入要你批准，它们拿不到密码。
 
-**当前阶段：** Mac 版（Apple 芯片）和 Windows 版都可以下载，1.18.0 起可以在应用里更新。没有 Intel Mac 版。Windows 版只在 Windows 11 上试过，还没有在 Windows 10 上试过。MariaDB 上，AI 工具暂时不能读结构和数据，问答也暂时不能提问；批准后的写入照常。这里目前只有安装包和说明，还没有源码。详见 [实现边界与路线图](#status)。
+**当前阶段：** Mac 版（Apple 芯片）和 Windows 版都可以下载，1.18.0 起可以在应用里更新。没有 Intel Mac 版。Windows 版在 Windows 11 和 Windows 10 上都试过。MariaDB 上，AI 工具暂时不能读结构和数据，问答也暂时不能提问；批准后的写入照常。这里目前只有安装包和说明，还没有源码。详见 [实现边界与路线图](#status)。
 
 <a id="why"></a>
 ## 为什么需要 DBCubby
@@ -87,7 +87,7 @@ Windows 上，这些菜单都在 ☰ 菜单里；快捷键的 ⌘ 换成 Ctrl，
 | Mac（Apple 芯片，macOS 12 或更新） | `DBCubby_<版本>_aarch64.dmg` |
 | Windows 11、Windows 10（64 位） | `DBCubby_<版本>_x64-setup.exe` |
 
-没有 Intel Mac 版。Windows 版只在 Windows 11 上试过，还没有在 Windows 10 上试过。
+没有 Intel Mac 版。Windows 版在 Windows 11 和 Windows 10 上都试过。
 
 那里的其他文件（`.app.tar.gz`、`.minisig`、`latest.json`）是给应用自己更新用的，不用下载。
 
@@ -287,8 +287,6 @@ Turso / libSQL、Firebase、Cloudflare D1、SQL Server 暂不支持；CockroachD
 | 拦住绕开 DBCubby 的改动 | 做不到，只能事后发现、用备份恢复 |
 | 代码签名证书 | 没有买，第一次打开会有安全提示 |
 | 源码 | 这里目前只有安装包和说明，还没有源码 |
-
-Windows 版还没有在 Windows 10 上试过。
 
 <a id="faq"></a>
 ## 常见问题

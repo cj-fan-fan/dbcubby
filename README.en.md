@@ -29,7 +29,7 @@ Simple mode is for people who build projects with AI but don't know databases we
 
 AI is optional, and everything else works without it. Ask and the AI query writer use the AI you choose: Claude Code on your computer, the Claude API, or an OpenAI-compatible endpoint such as Ollama. By default only structure and notes are sent, never data. AI tools like Claude Code and Cursor can also read your databases through DBCubby, but only the connections you open to them, one by one. You approve every write, and they never see your passwords.
 
-**Where things stand:** There are downloads for Mac (Apple silicon) and Windows, and from 1.18.0 on the app updates itself. There is no version for Intel Macs. The Windows version has been tried on Windows 11 only, not on Windows 10 yet. On MariaDB, AI tools can't read structure or data for now, and Ask can't take questions there yet; approved writes work as usual. For now this repository has installers and instructions only, no source code yet. See [What's done and what isn't](#status).
+**Where things stand:** There are downloads for Mac (Apple silicon) and Windows, and from 1.18.0 on the app updates itself. There is no version for Intel Macs. The Windows version has been tried on both Windows 11 and Windows 10. On MariaDB, AI tools can't read structure or data for now, and Ask can't take questions there yet; approved writes work as usual. For now this repository has installers and instructions only, no source code yet. See [What's done and what isn't](#status).
 
 <a id="why"></a>
 ## Why DBCubby
@@ -86,7 +86,7 @@ Get the latest version from [Releases](https://github.com/cj-fan-fan/dbcubby/rel
 | Mac (Apple silicon, macOS 12 or later) | `DBCubby_<version>_aarch64.dmg` |
 | Windows 11 or Windows 10 (64-bit) | `DBCubby_<version>_x64-setup.exe` |
 
-There is no version for Intel Macs. The Windows version has been tried on Windows 11 only, not on Windows 10 yet.
+There is no version for Intel Macs. The Windows version has been tried on both Windows 11 and Windows 10.
 
 The other files there (`.app.tar.gz`, `.minisig`, `latest.json`) are what the app updates itself from. You don't need them.
 
@@ -286,8 +286,6 @@ Connections, passwords, query history and backups stay on your computer. When yo
 | Stopping changes that go around DBCubby | Not possible; they can only be spotted afterwards and undone from a backup |
 | Code signing certificates | Not bought, so the first launch shows security prompts |
 | Source code | For now this repository has installers and instructions only, no source code yet |
-
-The Windows version hasn't been tried on Windows 10 yet.
 
 <a id="faq"></a>
 ## FAQ
