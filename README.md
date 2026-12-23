@@ -1,12 +1,82 @@
+<a id="top"></a>
+<a id="中文"></a>
+<a id="english"></a>
+<div align="center">
+  <img src="assets/icon.png" alt="DBCubby" width="96" />
+
 # DBCubby
 
-[中文](#中文) · [English](#english)
+**又轻又快的数据库客户端，不熟悉数据库也能放心用**
 
-## 中文
+连上项目里的数据库，看数据、用一句话提问、做体检；改数据之前自动备份，弄错了可以恢复。
 
-又轻又快的数据库客户端，支持 MySQL、PostgreSQL、SQLite、MongoDB 和 Redis。不熟悉数据库可以用简单模式，熟悉的用完整界面。界面有中文和英文。
+[![最新版本](https://img.shields.io/github/v/release/cj-fan-fan/dbcubby?label=最新版本)](https://github.com/cj-fan-fan/dbcubby/releases/latest)
+[![平台](https://img.shields.io/badge/平台-macOS_12%2B_Apple_芯片_%7C_Windows_10%2F11_64_位-555555)](#下载)
+[![数据库](https://img.shields.io/badge/数据库-MySQL_%7C_PostgreSQL_%7C_SQLite_%7C_MongoDB_%7C_Redis-336791)](#capabilities)
+[![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://github.com/tauri-apps/tauri)
+[![Rust](https://img.shields.io/badge/Rust-1.88%2B-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)](https://react.dev/)
 
-MariaDB 上，AI 工具暂时不能读结构和数据，问答也暂时不能提问；批准后的写入照常。
+中文 · [English](README.en.md)
+
+[快速开始](#quick-start) · [核心能力](#capabilities) · [运行架构](#architecture) · [三个流程](#walkthroughs) · [数据与安全](#security) · [常见问题](#faq)
+
+</div>
+
+---
+
+DBCubby 是一个又轻又快的数据库客户端，支持 MySQL、PostgreSQL、SQLite、MongoDB 和 Redis，有 Mac 版和 Windows 版。不熟悉数据库可以用简单模式，熟悉的用完整界面。界面有中文和英文。
+
+简单模式是给用 AI 写项目、但不太熟数据库的人准备的：打开项目文件夹就能连上库，用一句话提问，点一下就能体检；改数据之前会自动备份，弄错了可以恢复。完整界面是常规的数据库客户端：查询编辑器、表格编辑、设计表、ER 图、导入导出、结构和数据对比、用户和权限。两种界面的保护完全一样。
+
+AI 是可选的，不设置也能用别的功能。问答和 AI 写查询用你自己选的 AI：本机的 Claude Code、Claude API，或者 Ollama 这类 OpenAI 兼容接口；默认只发结构和说明，不发数据。Claude Code、Cursor 这些 AI 工具也可以经 DBCubby 读库，但要你一个连接一个连接地打开，写入要你批准，它们拿不到密码。
+
+**当前阶段：** Mac 版（Apple 芯片）和 Windows 版都可以下载，1.18.0 起可以在应用里更新。没有 Intel Mac 版。Windows 版只在 Windows 11 上试过，还没有在 Windows 10 上试过。MariaDB 上，AI 工具暂时不能读结构和数据，问答也暂时不能提问；批准后的写入照常。这里目前只有安装包和说明，还没有源码。详见 [实现边界与路线图](#status)。
+
+<a id="why"></a>
+## 为什么需要 DBCubby
+
+用 AI 写项目时，库是 AI 帮你建的，表是迁移脚本建的，出了问题却要你自己看。常见的几个问题：
+
+- **我的项目连的是哪个库？** 打开项目文件夹，DBCubby 读 `.env`、Prisma、Drizzle、Supabase、Knex、Django、Rails 的配置，列出找到的库，一次建好连接。它只读文件，不运行项目代码。
+- **库里到底存了什么？** 简单模式下，看数据默认只看不改。外键旁边灰色写出关联的是谁，状态码、以分存的金额、时间戳可以按说明显示成人话。
+- **不会写 SQL，怎么查？** 在「问答」里用一句话问。AI 写查询，DBCubby 只读执行，给出一句结论和表格或图表，并写出它是怎么理解你的问题的。
+- **库有没有安全问题？** 「体检」只读检查谁能访问、行级安全（RLS）、账号和备份，按危险 / 建议 / 正常 / 没查成列出来，每一条都能复制给你的 AI 去修。
+- **改错了怎么办？** 危险的改动之前自动备份；应用开着时，新连接默认每天拍一份快照。恢复前先预览，恢复完还能撤销。
+- **让 AI 工具碰库，放心吗？** Claude Code、Cursor 这些 AI 工具经 DBCubby 读库时，每个连接开放到哪一级由你定；写入要你在弹窗里批准，每次调用都有记录。
+
+它适合两类人：不太熟数据库、用 AI 写项目的人，用简单模式；熟悉数据库的人，用完整界面。两种界面随时可以切换。
+
+<a id="capabilities"></a>
+## 核心能力
+
+| 模块 | 能做什么 | 在哪里打开 |
+| --- | --- | --- |
+| **连上你的项目** | 打开项目文件夹，读出里面的数据库配置，一次建好连接；也可以粘贴连接串。拿不准的按生产库处理 | 首页「打开项目文件夹…」「或者粘贴一个连接串」；文件 › 打开项目文件夹… |
+| **示例库** | 在应用自己的文件夹里建一个小商店库，随便试 | 首页「用示例库试一试」 |
+| **看数据、改数据** | 简单模式下表格默认只看，点「编辑」才能改；保存前先预览，改之前先备份 | 侧栏点一张表；表格工具栏「编辑」 |
+| **问答** | 一句话提问，得到一句结论和表格或图表；只读 | 首页「问问题」；侧栏右键「问答…」；工具 › 问答 |
+| **AI 写查询** | 说想查什么，AI 写出语句；你接受了才放进编辑器，执行还是你自己来 | 查询 › AI 写查询…（编辑器里 ⌘I） |
+| **核对 SQL** | 不用 AI，按表结构找常见的坑：JOIN 把行数放大、`= NULL`、没有 WHERE 的 UPDATE / DELETE 等 | 查询 › 核对 SQL |
+| **数据库体检** | 只读检查访问、RLS、账号和备份；每一条能「复制给你的 AI」 | 首页「体检」；侧栏右键「体检…」；工具 › 数据库体检 |
+| **备份和恢复** | 危险改动之前自动备份，定期快照；先预览再恢复，可以「撤销这次恢复」 | 首页「备份和恢复」；侧栏右键「备份和恢复…」 |
+| **库的说明** | 给表和列写说明、值的含义和术语，自己看，也给 AI 看；只存在本机 | 首页「库的说明」；工具 › 库的说明（⌥⌘I） |
+| **在库里查找** | 在一个库的每张表里找一个值；只读 | 侧栏右键「在库里查找…」；工具 › 在库里查找… |
+| **AI agent** | 让 Claude Code、Cursor、Codex、Claude Desktop 经 DBCubby 读库；每个连接单独开放，写入要你批准 | 设置 › AI agent；调用记录在 工具 › Agent 活动…（⌥⌘K） |
+| **查询编辑器** | 写 SQL 和 MongoDB 查询，有补全；危险语句和生产库要确认 | 文件 › 新建查询（⌘T） |
+| **表结构** | 新建表、设计表、ER 图 | 文件 › 新建表… / 设计表 / ER 图 |
+| **导入导出** | 导出、导入数据、执行 SQL 文件、转储数据库、生成测试数据 | 文件 › 导出… / 导入数据… / 执行 SQL 文件… / 转储数据库… / 生成测试数据… |
+| **对比和快照** | 结构对比、数据对比、保存结构快照 | 工具 › 结构对比… / 数据对比… / 保存结构快照… |
+| **服务器和账号** | 服务器状态、用户和权限、定时任务 | 工具 › 服务器状态 / 用户和权限（⌥⌘U） / 定时任务…（⌥⌘J） |
+| **术语表** | 常用的数据库术语，点一下有解释 | 显示 › 术语表；首页底部「术语表」 |
+| **简单模式** | 简单和完整两种界面，保护一样 | 显示 › 简单模式（⌥⌘0）；设置 › 通用 › 界面 |
+
+Windows 上，这些菜单都在 ☰ 菜单里；快捷键的 ⌘ 换成 Ctrl，⌥⌘ 换成 Alt。简单模式下，工具菜单里没列出来的在「更多」里。
+
+![数据库体检：示例库上的一条建议，展开以后是会怎样、怎么修和依据](assets/health-zh.png)
+
+<a id="quick-start"></a>
+## 快速开始
 
 ### 下载
 
@@ -44,6 +114,19 @@ xattr -dr com.apple.quarantine "/Applications/DBCubby.app"
 2. 运行安装包。提示“Windows 已保护你的电脑”时，点“更多信息”，再点“仍要运行”。
 3. 如果 Windows 11 开着“智能应用控制”，它可能直接拦下，没有“仍要运行”可点。这时装不了。
 
+### 连上第一个库
+
+1. 第一次打开会问“你熟悉数据库吗？”。选“不太熟”用简单模式，选“熟悉”用完整界面。以后可以在 **设置 › 通用 › 界面** 或 **显示 › 简单模式** 里换。
+2. 简单模式的首页有三种连法：
+   - **打开项目文件夹…**：选你的项目，DBCubby 列出找到的库，点 **创建 N 个连接**。
+   - **或者粘贴一个连接串**：粘贴 `postgres://…`、`mysql://…` 这样的地址，点 **连接**。
+   - **用示例库试一试**：建一个小商店库，什么都不用填。
+3. 完整界面里用 **文件 › 新建连接…**（⌘N），填地址、端口、用户名和密码，需要时再设置 SSH 或 TLS。
+
+连上以后，首页会问“想做什么？”：问问题、体检、备份和恢复、库的说明。
+
+![简单模式的首页：打开项目文件夹、粘贴连接串，或者用示例库试一试](assets/home-zh.png)
+
 ### 怎么更新
 
 **1.18.0 起，在应用里更新。**
@@ -74,96 +157,198 @@ shasum -a 256 ~/Downloads/DBCubby_<版本>_aarch64.dmg
 Get-FileHash "$HOME\Downloads\DBCubby_<版本>_x64-setup.exe"
 ```
 
+<a id="architecture"></a>
+## 运行架构
+
+```mermaid
+flowchart LR
+    App["DBCubby 应用<br/>Tauri 2 · Rust · React"]
+    DB[("你的数据库<br/>MySQL · PostgreSQL · SQLite<br/>MongoDB · Redis")]
+    Secrets[("密码<br/>Mac：钥匙串<br/>Windows：加密文件 + 凭据管理器")]
+    Local[("本机的数据文件夹<br/>连接 · 历史 · 说明 · 加密的备份")]
+    Tools["AI 工具<br/>Claude Code · Cursor · Codex · Claude Desktop"]
+    AI["你设置的 AI 服务<br/>本机 Claude Code · Claude API · OpenAI 兼容接口"]
+    GH["GitHub Releases<br/>安装包和更新文件"]
+
+    App -->|"直连 · SSH 隧道 · TLS"| DB
+    App --- Secrets
+    App --- Local
+    Tools -->|"MCP：db-client --mcp<br/>只在这台电脑上 · 只用你开放的连接"| App
+    App -->|"问答 · AI 写查询<br/>默认只发结构和说明"| AI
+    App -->|"读 latest.json · 核对签名"| GH
+```
+
+### 各部分的职责
+
+| 部分 | 负责什么 |
+| --- | --- |
+| **DBCubby 应用** | 界面、连接数据库、执行查询、备份和恢复。数据库连接只在应用里建立 |
+| **你的数据库** | DBCubby 直接连，也可以经 SSH 隧道或 TLS。DBCubby 自己的说明、备份和历史都存在本机，不存进你的库 |
+| **密码** | Mac 存在钥匙串里，所有密码在一项里；Windows 用 AES-256-GCM 加密存在 `secrets.dbcs`，主密钥在 Windows 凭据管理器里 |
+| **本机的数据文件夹** | 连接配置（不含密码）、查询历史、收藏、说明、体检结果和备份；备份用 AES-256-GCM 加密 |
+| **AI 工具** | 经 `db-client --mcp` 连到 DBCubby（Mac 是 Unix socket，Windows 是命名管道），只有这台电脑上的当前用户能连；拿不到密码，只能用你开放的连接 |
+| **AI 服务** | 只在你用问答、AI 写查询这些功能时才连；发什么由每个连接的设置决定 |
+| **GitHub Releases** | 放安装包和更新文件。检查更新只读一个公开的 `latest.json`，安装前核对作者的签名 |
+
+<a id="walkthroughs"></a>
+## 从三个使用流程开始
+
+### A. 连上你的项目
+
+1. 在简单模式的首页点「打开项目文件夹…」，选项目的文件夹。
+2. DBCubby 只读配置文件（`.env`、Prisma、Drizzle、Supabase、Knex、Django、Rails 的配置和 SQLite 文件），列出找到的库。`.env` 里和数据库无关的行读到就丢，不存。
+3. 看一下每个库是不是生产库。拿不准的已经按生产库处理，写了理由，可以改。
+4. 点「创建 N 个连接」。密码直接存进钥匙串（Windows 是加密文件），界面上看不到。
+5. 以后再打开这个项目，地址或密码变了会问你要不要更新，不会悄悄改。
+
+Turso / libSQL、Firebase、Cloudflare D1、SQL Server 暂不支持；CockroachDB 按 PostgreSQL 连。
+
+### B. 用一句话提问
+
+1. 选好连接，在首页点「问问题」，或者在侧栏右键连接，选「问答…」。
+2. 输入问题，比如“2023 年每类商品卖了多少钱？”。
+3. AI 写查询，DBCubby 只读执行。结论里的数字是应用从结果里填的，不是 AI 写的。
+4. 看「我是这样理解的」，哪条不对就改，改完重问。「怎么查的」里是查询语句，可以复制，也可以在查询页打开。
+5. 接着问点「追问」，换个话题点「新问题」。
+
+默认只发结构和说明，AI 看不到结果。要让 AI 看结果，先在连接上打开，再点「让 AI 看结果」；生产库从不发。会改数据的问题不执行；生产库上读的问题也要你点「运行」。
+
+![问答：一句结论、结果表格和“我是这样理解的”](assets/ask-zh.png)
+
+### C. 改数据之前自动备份
+
+1. 在表格工具栏点「编辑」，改几个值，点「保存」。
+2. 确认框里会多一行“改之前会先备份 … 里要改的行”。备份写完、读回核对过才执行；备份失败就不执行，除非你选「不备份，继续」。
+3. 改错了：在侧栏右键连接，选「备份和恢复…」，找到改之前的那份备份，先看预览，再恢复。
+4. 恢复之前会先备份当前的样子；恢复完可以「撤销这次恢复」。
+5. 应用开着时，新连接默认每天拍一份快照，留 7 份。
+
+![简单模式下看数据：默认只看，外键旁边写出关联的是谁，状态显示成人话](assets/table-zh.png)
+
+<a id="security"></a>
+## 数据与安全边界
+
 ### 数据在哪里
 
 连接、密码、查询历史和备份都存在你自己的电脑上。用 AI 功能时，内容会发给你自己设置的 AI 服务。检查更新只从 GitHub 读一个公开的文件，请求里没有关于你和这台电脑的内容；和打开网页一样，GitHub 看得到你的 IP 地址。
 
-### 遇到问题
+| 内容 | Mac | Windows |
+| --- | --- | --- |
+| 连接配置（不含密码）、历史、收藏、说明、设置、备份 | `~/Library/Application Support/dev.dbclient.desktop/` | `%LOCALAPPDATA%\dev.dbclient.desktop\` |
+| 密码 | 钥匙串里名为 `dev.dbclient.desktop` 的一项 | 上面目录里加密的 `secrets.dbcs`，主密钥在凭据管理器里 |
+| 应用本身 | `/Applications/DBCubby.app` | `%LOCALAPPDATA%\DBCubby\` |
+
+### 发给 AI 的内容
+
+- 每个连接有三档：「不发」「只发结构和说明」（默认）「可以发样本数据」。生产连接最多「只发结构和说明」。
+- 主机、端口、用户名、密码、连接串从不发出去。
+- 「发送内容预览」能看到这一次要发出去的全部内容。
+- 可以给连接勾上「只用本机或局域网模型」。
+
+### AI 工具（MCP）
+
+- 默认关着，在 **设置 › AI agent** 里打开「允许 AI agent 访问」才会开。
+- 每个连接默认「不开放」，可以选「只看结构」「只读查询」「读写」；生产连接最多「只读查询」。
+- 写入要你在弹窗里批准，2 分钟没答复算拒绝。
+- 每次调用都记在「Agent 活动」里；状态栏可以「暂停所有 agent 访问」。
+- 生产库建议只开「只读查询」，再用「一键创建只读账号…」给 AI 工具配一个专用的只读账号。
+
+### 只读和备份
+
+- 问答、体检、在库里查找都只读。只读靠数据库自己的机制（只读事务、只读打开）保证，不只靠检查语句。
+- 体检抽样到的值只在内存里判断，不显示、不保存、不发出去。
+- 备份存在本机，用 AES-256-GCM 加密；默认最多占 2 GB，可以在 **设置 › 备份** 里改。
+- 这个功能只能在事后发现、在事后恢复，拦不住 AI 或脚本绕开 DBCubby 直接改库。
+
+<a id="status"></a>
+## 实现边界与路线图
+
+### 已经做了
+
+| 范围 | 现状 |
+| --- | --- |
+| 数据库 | MySQL、PostgreSQL、SQLite、MongoDB、Redis；也能连 MariaDB |
+| 连接方式 | 直连、SSH 隧道、TLS；PgBouncer 这类事务模式的连接池 |
+| 系统 | Mac（Apple 芯片，macOS 12 或更新）、Windows 11 和 Windows 10（64 位） |
+| 界面 | 简单模式和完整界面；中文和英文 |
+| AI | 问答、AI 写查询、解释语句、为什么慢、出错了帮我改、AI 补说明；AI 工具经 MCP 读库，写入要批准 |
+| 安全网 | 改之前备份、定期快照、预览后恢复、撤销恢复、发现外面的改动 |
+| 更新 | 1.18.0 起在应用里更新，核对签名以后才安装 |
+
+### 没有做的
+
+| 范围 | 现状 |
+| --- | --- |
+| Intel Mac | 没有这个版本 |
+| MariaDB 上的 AI 工具和问答 | AI 工具暂时不能读结构和数据，问答也暂时不能提问；批准后的写入照常 |
+| Redis 上的问答和 AI 写查询 | 还不支持 |
+| Turso / libSQL、Firebase、Cloudflare D1、SQL Server | 暂不支持；CockroachDB 按 PostgreSQL 连 |
+| 时间点恢复（PITR）、云端备份、恢复到另一种数据库 | 不做 |
+| 拦住绕开 DBCubby 的改动 | 做不到，只能事后发现、用备份恢复 |
+| 代码签名证书 | 没有买，第一次打开会有安全提示 |
+| 源码 | 这里目前只有安装包和说明，还没有源码 |
+
+Windows 版还没有在 Windows 10 上试过。
+
+<a id="faq"></a>
+## 常见问题
+
+<details>
+<summary><strong>每次更新以后，Mac 又问能不能读钥匙串</strong></summary>
+
+这是正常的。DBCubby 没有付费的签名证书，每个新版本在 macOS 看来都是另一个程序。所有密码都在钥匙串的同一项里，所以每个版本只问一次：输入 Mac 的登录密码，点“始终允许”。
+
+</details>
+
+<details>
+<summary><strong>不设置 AI 能用吗？</strong></summary>
+
+能。看数据、查询、体检、备份和恢复、库的说明、核对 SQL 都不用 AI。问答和 AI 写查询要先在 **设置 › AI** 里选一个来源：本机 Claude Code、Claude API 或 OpenAI 兼容接口。
+
+</details>
+
+<details>
+<summary><strong>能用本机的模型吗？</strong></summary>
+
+能。在 **设置 › AI** 里选「OpenAI 兼容接口」，填 Ollama、LM Studio 这类服务的地址（默认 `http://localhost:11434/v1`）和模型名。连接上还可以勾「只用本机或局域网模型」。
+
+</details>
+
+<details>
+<summary><strong>怎么让 Claude Code、Cursor 用 DBCubby 读库？</strong></summary>
+
+先把 DBCubby 放在“应用程序”文件夹里再打开。到 **设置 › AI agent**，打开「允许 AI agent 访问」，给要用的连接选级别，再点「添加到 Claude Code…」。Cursor、Codex、Claude Desktop 在设置页有可以直接复制的配置。
+
+</details>
+
+<details>
+<summary><strong>简单模式会少一些保护吗？</strong></summary>
+
+不会。危险语句确认、生产库确认、改之前备份、只读规则和 AI 工具的限制，两种界面完全一样。简单模式只是把入口变少、话说得更白。
+
+</details>
+
+<details>
+<summary><strong>生产库会不会被误改？</strong></summary>
+
+标成生产的连接，改数据前要多确认一次，有的还要输入库名。AI 工具在生产库上最多只读，问答的结果从不发给 AI，读的问题也要你点「运行」。
+
+</details>
+
+<details>
+<summary><strong>以前装过 DB Client</strong></summary>
+
+DB Client 从 1.15.1 起改名为 DBCubby，数据都不变。先退出旧的，装上新的，到 **设置 › AI agent** 把登记着旧路径的 AI 工具更新一下，旧应用自己删。
+
+</details>
+
+<a id="report"></a>
+## 遇到问题
 
 在应用里打开“报告问题…”（Mac 在“帮助”菜单，Windows 在 ☰ 菜单）生成一份诊断文件，看过以后附到 [Issues](https://github.com/cj-fan-fan/dbcubby/issues)。Issues 是公开的，请不要贴密码、连接地址或真实数据。
 
-这个仓库只放安装包和说明，不放源码。
+### 使用的开源组件
 
----
+感谢 [Tauri](https://github.com/tauri-apps/tauri)、[React](https://github.com/facebook/react)、[CodeMirror](https://github.com/codemirror/dev)、[Glide Data Grid](https://github.com/glideapps/glide-data-grid)、[Radix UI](https://github.com/radix-ui/primitives)、[Tailwind CSS](https://github.com/tailwindlabs/tailwindcss)、[Zustand](https://github.com/pmndrs/zustand)、[Lucide](https://github.com/lucide-icons/lucide)、[Tokio](https://github.com/tokio-rs/tokio)、[rusqlite](https://github.com/rusqlite/rusqlite)、[rust-postgres](https://github.com/sfackler/rust-postgres)、[mysql_async](https://github.com/blackbeam/mysql_async)、[MongoDB Rust Driver](https://github.com/mongodb/mongo-rust-driver)、[redis-rs](https://github.com/redis-rs/redis-rs)、[russh](https://github.com/Eugeny/russh)、[rustls](https://github.com/rustls/rustls) 和 [MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) 等项目。第三方组件遵循各自的许可。
 
-## English
-
-A light, fast database client for MySQL, PostgreSQL, SQLite, MongoDB and Redis. Use simple mode if you are new to databases, or the full interface if you are not. Available in Chinese and English.
-
-On MariaDB, AI tools can't read structure or data for now, and Ask can't take questions there yet; approved writes work as usual.
-
-### Download
-
-Get the latest version from [Releases](https://github.com/cj-fan-fan/dbcubby/releases/latest):
-
-| System | File |
-| --- | --- |
-| Mac (Apple silicon, macOS 12 or later) | `DBCubby_<version>_aarch64.dmg` |
-| Windows 11 or Windows 10 (64-bit) | `DBCubby_<version>_x64-setup.exe` |
-
-There is no version for Intel Macs. The Windows version has been tried on Windows 11 only, not on Windows 10 yet.
-
-The other files there (`.app.tar.gz`, `.minisig`, `latest.json`) are what the app updates itself from. You don't need them.
-
-### Security prompts the first time you open it
-
-DBCubby isn't signed with a paid Apple or Windows certificate, so your system will say it can't verify the app. Download it only from Releases on this page. Each version comes with its SHA-256 so you can check the file.
-
-**Mac**
-
-1. Open the dmg, drag DBCubby to Applications, then open it from Applications.
-2. If you see “Apple could not verify…”, click Done. Don't click Move to Trash. (macOS 12–14 says the developer cannot be verified; click OK.)
-3. Open System Settings › Privacy & Security, scroll down to Security (on macOS 12: System Preferences › Security & Privacy › General), click Open Anyway, enter your login password, then click Open Anyway again. It won't ask after that.
-4. Once you have saved a password, macOS asks whether DBCubby may read the Keychain the first time it's needed: enter your Mac login password and click Always Allow. It asks once more after each update.
-
-Or run this in Terminal instead of steps 2 and 3:
-
-```sh
-xattr -dr com.apple.quarantine "/Applications/DBCubby.app"
-```
-
-**Windows**
-
-1. If Edge says the file “isn't commonly downloaded”, move the pointer over the download, click …, choose Keep, then click the arrow next to Delete and choose Keep anyway.
-2. Run the installer. If you see “Windows protected your PC”, click More info, then Run anyway.
-3. If Smart App Control is on in Windows 11, it may block the installer with no Run anyway button. DBCubby can't be installed then.
-
-### Updating
-
-**From 1.18.0 on, update inside the app.**
-
-- DBCubby looks for a new version after it opens, then at most once a day. When there is one, a line appears under the tabs.
-- To look right away: **DBCubby › Check for Updates…** on a Mac, **☰ › Check for Updates…** on Windows.
-- Read what's new, click **Download**, and when that's done click **Install and Reopen**. If there are unsaved changes, open transactions or running tasks, you're asked first.
-- You can also choose Not This Time or Skip This Version. To stop it looking by itself, turn that off in **Settings › General › Updates**.
-- The downloaded file carries the author's signature, and DBCubby only installs it after checking that.
-- On a Mac, DBCubby has to be in the Applications folder first. It can't be updated inside the dmg.
-
-**1.17.0 and earlier don't have this, so install the new version by hand once.** Quit DBCubby (on Windows: exit it), then download the new version:
-
-- Mac: open the dmg, drag DBCubby to Applications and choose Replace.
-- Windows: run the new installer. You don't have to uninstall the old version first.
-- AI tools (Claude Code, Cursor and others) can stay open, but open them again once afterwards. Later updates don't need that.
-
-Your connections, passwords, settings and backups stay.
-
-### Check your download
-
-Compare the result with `SHA256SUMS.txt` in Releases:
-
-```sh
-# Mac
-shasum -a 256 ~/Downloads/DBCubby_<version>_aarch64.dmg
-# Windows (PowerShell)
-Get-FileHash "$HOME\Downloads\DBCubby_<version>_x64-setup.exe"
-```
-
-### Where your data is
-
-Connections, passwords, query history and backups stay on your computer. When you use an AI feature, its content goes to the AI service you set up. Checking for updates only reads one public file from GitHub, and the request says nothing about you or this computer; as with any web page, GitHub can see your IP address.
-
-### Reporting a problem
-
-In the app, open Report a Problem… (in the Help menu on a Mac, in the ☰ menu on Windows) to make a diagnostic file, read it, then attach it to an [issue](https://github.com/cj-fan-fan/dbcubby/issues). Issues are public, so don't post passwords, connection addresses or real data.
-
-This repository has installers and instructions only, not source code.
+[返回顶部](#top)
