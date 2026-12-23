@@ -1,5 +1,8 @@
 <a id="top"></a>
 <div align="center">
+
+[![阅读中文版](https://img.shields.io/badge/阅读-中文-1f6feb?style=for-the-badge)](README.md) [![English](https://img.shields.io/badge/English-6e7681?style=for-the-badge)](README.en.md)
+
   <img src="assets/icon.png" alt="DBCubby" width="96" />
 
 # DBCubby
@@ -14,8 +17,6 @@ Connect to your project's database, look at the data, ask questions in plain wor
 [![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://github.com/tauri-apps/tauri)
 [![Rust](https://img.shields.io/badge/Rust-1.88%2B-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)](https://react.dev/)
-
-[中文](README.md) · English
 
 [Quick start](#quick-start) · [Features](#capabilities) · [Architecture](#architecture) · [Walkthroughs](#walkthroughs) · [Data and security](#security) · [FAQ](#faq)
 

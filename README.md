@@ -2,6 +2,9 @@
 <a id="中文"></a>
 <a id="english"></a>
 <div align="center">
+
+[![中文](https://img.shields.io/badge/中文-6e7681?style=for-the-badge)](README.md) [![Read in English](https://img.shields.io/badge/Read_in-English-1f6feb?style=for-the-badge)](README.en.md)
+
   <img src="assets/icon.png" alt="DBCubby" width="96" />
 
 # DBCubby
@@ -16,8 +19,6 @@
 [![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://github.com/tauri-apps/tauri)
 [![Rust](https://img.shields.io/badge/Rust-1.88%2B-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)](https://react.dev/)
-
-中文 · [English](README.en.md)
 
 [快速开始](#quick-start) · [核心能力](#capabilities) · [运行架构](#architecture) · [三个流程](#walkthroughs) · [数据与安全](#security) · [常见问题](#faq)
 
