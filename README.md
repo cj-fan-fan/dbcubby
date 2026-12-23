@@ -40,14 +40,15 @@ xattr -dr com.apple.quarantine "/Applications/DBCubby.app"
 
 **Windows**
 
-1. 运行安装包。提示“Windows 已保护你的电脑”时，点“更多信息”，再点“仍要运行”。
-2. 如果 Windows 11 开着“智能应用控制”，它可能直接拦下，没有“仍要运行”可点。这时装不了。
+1. 用 Edge 下载时，如果提示“很少有人下载”，把鼠标移到这条下载上，点“…”，选“保留”，再点“删除”旁边的箭头，选“仍然保留”。
+2. 运行安装包。提示“Windows 已保护你的电脑”时，点“更多信息”，再点“仍要运行”。
+3. 如果 Windows 11 开着“智能应用控制”，它可能直接拦下，没有“仍要运行”可点。这时装不了。
 
 ### 怎么更新
 
 **1.18.0 起，在应用里更新。**
 
-- DBCubby 打开以后会看一下有没有新版本，之后每天最多看一次。有新版时，窗口上面会出现一行提示。
+- DBCubby 打开以后会看一下有没有新版本，之后每天最多看一次。有新版时，标签栏下面会出现一行提示。
 - 想马上看：Mac 在菜单 **DBCubby › 检查更新…**，Windows 在 **☰ › 检查更新…**。
 - 先看改了什么，再点 **下载**，下载好以后点 **安装并重新打开**。有没保存的改动、没提交的事务或正在跑的任务，会先问你。
 - 也可以选“这次先不装”或“跳过这个版本”。不想让它自动看，在 **设置 › 通用 › 更新** 里关掉。
@@ -123,14 +124,15 @@ xattr -dr com.apple.quarantine "/Applications/DBCubby.app"
 
 **Windows**
 
-1. Run the installer. If you see “Windows protected your PC”, click More info, then Run anyway.
-2. If Smart App Control is on in Windows 11, it may block the installer with no Run anyway button. DBCubby can't be installed then.
+1. If Edge says the file “isn't commonly downloaded”, move the pointer over the download, click …, choose Keep, then click the arrow next to Delete and choose Keep anyway.
+2. Run the installer. If you see “Windows protected your PC”, click More info, then Run anyway.
+3. If Smart App Control is on in Windows 11, it may block the installer with no Run anyway button. DBCubby can't be installed then.
 
 ### Updating
 
 **From 1.18.0 on, update inside the app.**
 
-- DBCubby looks for a new version after it opens, then at most once a day. When there is one, a line appears at the top of the window.
+- DBCubby looks for a new version after it opens, then at most once a day. When there is one, a line appears under the tabs.
 - To look right away: **DBCubby › Check for Updates…** on a Mac, **☰ › Check for Updates…** on Windows.
 - Read what's new, click **Download**, and when that's done click **Install and Reopen**. If there are unsaved changes, open transactions or running tasks, you're asked first.
 - You can also choose Not This Time or Skip This Version. To stop it looking by itself, turn that off in **Settings › General › Updates**.
