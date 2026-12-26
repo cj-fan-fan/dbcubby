@@ -1,0 +1,360 @@
+@import "tailwindcss";
+
+/* `dark:` follows the system appearance (no toggle; the app mirrors macOS). */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+:root {
+  --background: #ffffff;
+  --foreground: #1d1d1f;
+  --sidebar: #f4f4f6;
+  --sidebar-foreground: #2c2c2e;
+  --titlebar: #f4f4f6;
+  --muted: #f3f3f5;
+  --muted-foreground: #74747a;
+  --faint-foreground: #a2a2a8;
+  --border: #e2e2e6;
+  --border-strong: #d2d2d8;
+  --input: #ffffff;
+  --input-border: #d4d4da;
+  --hover: rgba(0, 0, 0, 0.045);
+  --active: rgba(0, 0, 0, 0.075);
+  --primary: #007aff;
+  --primary-foreground: #ffffff;
+  --selection: rgba(0, 122, 255, 0.14);
+  --selection-strong: #0a6cf5;
+  --popover: #ffffff;
+  --popover-foreground: #1d1d1f;
+  --destructive: #e5484d;
+  --success: #2f9e5b;
+  --warning: #c27c0e;
+  --prod: #e5484d;
+  --prod-soft: rgba(229, 72, 77, 0.1);
+  /* Execution plan heat (share of the statement's time spent in a node), cool to hot. */
+  --heat-1: #e3b341;
+  --heat-2: #ec8f35;
+  --heat-3: #e5602f;
+  --heat-4: #d93a3a;
+  --overlay: rgba(0, 0, 0, 0.25);
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+
+  /* SQL syntax */
+  --syn-keyword: #a626a4;
+  --syn-string: #2b8a3e;
+  --syn-number: #1c6dd0;
+  --syn-comment: #8e8e93;
+  --syn-operator: #6e6e73;
+  --syn-type: #b35900;
+  --syn-name: #1d1d1f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #1d1d1f;
+    --foreground: #e6e6e9;
+    --sidebar: #242427;
+    --sidebar-foreground: #dcdce0;
+    --titlebar: #242427;
+    --muted: #2a2a2d;
+    --muted-foreground: #9a9aa1;
+    --faint-foreground: #6b6b72;
+    --border: #333337;
+    --border-strong: #404046;
+    --input: #2a2a2d;
+    --input-border: #424248;
+    --hover: rgba(255, 255, 255, 0.055);
+    --active: rgba(255, 255, 255, 0.09);
+    --primary: #0a84ff;
+    --primary-foreground: #ffffff;
+    --selection: rgba(10, 132, 255, 0.24);
+    --selection-strong: #0a6cf5;
+    --popover: #2b2b2e;
+    --popover-foreground: #e6e6e9;
+    --destructive: #ff6369;
+    --success: #4cc38a;
+    --warning: #f0a830;
+    --prod: #ff5c61;
+    --prod-soft: rgba(255, 92, 97, 0.14);
+    --heat-1: #c9a23a;
+    --heat-2: #e0873a;
+    --heat-3: #f06a45;
+    --heat-4: #ff5c5c;
+    --overlay: rgba(0, 0, 0, 0.45);
+    --shadow: 0 12px 36px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+
+    --syn-keyword: #d08cf0;
+    --syn-string: #8cd48f;
+    --syn-number: #6cb6ff;
+    --syn-comment: #7c7c84;
+    --syn-operator: #a8a8b0;
+    --syn-type: #f0b36a;
+    --syn-name: #e6e6e9;
+  }
+}
+
+:root {
+  --ui-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC",
+    "Hiragino Sans GB", sans-serif;
+  --ui-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, monospace;
+}
+/* src/main.tsx sets the class; src/lib/fonts.ts has the same for canvases. */
+:root.windows {
+  --ui-font: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
+  --ui-mono: "Cascadia Mono", Consolas, "Microsoft YaHei UI", monospace;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-titlebar: var(--titlebar);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-faint-foreground: var(--faint-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-input-border: var(--input-border);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-selection: var(--selection);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-prod: var(--prod);
+  --color-prod-soft: var(--prod-soft);
+  --color-heat-1: var(--heat-1);
+  --color-heat-2: var(--heat-2);
+  --color-heat-3: var(--heat-3);
+  --color-heat-4: var(--heat-4);
+  --color-overlay: var(--overlay);
+  --shadow-popover: var(--shadow);
+
+  --font-sans: var(--ui-font);
+  --font-mono: var(--ui-mono);
+
+  --text-xxs: 10.5px;
+  --text-xs: 11.5px;
+  --text-sm: 12.5px;
+  --text-base: 13px;
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-color: var(--border);
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    overflow: hidden;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    /* Desktop app, not a web page: no text selection or I-beam on chrome. */
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+  }
+
+  input,
+  textarea,
+  .cm-editor,
+  .selectable {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  button {
+    cursor: default;
+  }
+
+  :focus-visible {
+    outline: none;
+  }
+
+  ::selection {
+    background: var(--selection);
+  }
+
+  /* Thin overlay-style scrollbars like macOS. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(128, 128, 128, 0.35);
+    border-radius: 10px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(128, 128, 128, 0.55);
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+/* Resize handles (react-resizable-panels). Visually a hairline, 8px hit target. */
+.resize-handle {
+  position: relative;
+  flex: 0 0 1px;
+  background: var(--border);
+  outline: none;
+}
+.resize-handle::after {
+  content: "";
+  position: absolute;
+  inset: 0 -4px;
+  z-index: 10;
+}
+.resize-handle[aria-orientation="horizontal"]::after {
+  inset: -4px 0;
+}
+.resize-handle:hover,
+.resize-handle[data-separator="active"],
+.resize-handle:focus-visible {
+  background: var(--primary);
+}
+
+/* CodeMirror */
+.cm-editor {
+  height: 100%;
+  font-size: 12.5px;
+  background: var(--background);
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-scroller {
+  font-family: var(--font-mono) !important;
+  line-height: 1.55 !important;
+}
+.cm-gutters {
+  background: var(--background) !important;
+  color: var(--faint-foreground) !important;
+  border-right: none !important;
+}
+.cm-activeLineGutter {
+  background: transparent !important;
+  color: var(--muted-foreground) !important;
+}
+.cm-activeLine {
+  background: var(--hover) !important;
+}
+.cm-content {
+  caret-color: var(--primary);
+}
+.cm-cursor {
+  border-left-color: var(--primary) !important;
+  border-left-width: 2px !important;
+}
+.cm-selectionBackground,
+.cm-focused .cm-selectionBackground {
+  background: var(--selection) !important;
+}
+.cm-tooltip {
+  border: 1px solid var(--border-strong) !important;
+  background: var(--popover) !important;
+  color: var(--popover-foreground) !important;
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.cm-tooltip-autocomplete ul li[aria-selected] {
+  background: var(--primary) !important;
+  color: var(--primary-foreground) !important;
+}
+.cm-tooltip-autocomplete ul {
+  font-family: var(--font-mono) !important;
+  font-size: 12px;
+}
+.cm-completionDetail {
+  color: inherit;
+  opacity: 0.6;
+  font-style: normal !important;
+  margin-left: 1em;
+}
+.cm-panels {
+  background: var(--sidebar) !important;
+  color: var(--foreground) !important;
+  border-color: var(--border) !important;
+}
+.cm-panel input,
+.cm-panel button {
+  font-size: 12px;
+}
+.cm-searchMatch {
+  background: rgba(255, 200, 0, 0.3) !important;
+}
+.cm-matchingBracket {
+  background: var(--selection) !important;
+  outline: none !important;
+}
+.cm-statement-flash {
+  background: var(--selection);
+  transition: background 0.6s;
+}
+.cm-error-mark {
+  text-decoration: underline wavy var(--destructive);
+  text-underline-offset: 3px;
+}
+
+/* Glide Data Grid overlay (read-only cell viewer). */
+.gdg-overlay,
+#portal > div {
+  font-family: var(--font-sans);
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+}
+
+/* The statement ⌘↵ runs (when the editor holds several). */
+.cm-current-statement {
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--primary) 55%, transparent);
+}
+
+/* Transfers: progress of a job whose total is unknown. */
+@keyframes indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+.progress-indeterminate {
+  animation: indeterminate 1.1s ease-in-out infinite;
+}
+@keyframes slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

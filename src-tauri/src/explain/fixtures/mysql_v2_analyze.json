@@ -1,0 +1,176 @@
+{
+  "limit": 10,
+  "query": "/* select#1 */ select `c`.`city` AS `city`,count(0) AS `n`,sum(`o`.`total`) AS `sum(o.total)` from `dbclient`.`customers` `c` join `dbclient`.`orders` `o` semi join (`dbclient`.`order_items`) where ((`dbclient`.`order_items`.`order_id` = `o`.`customer_id`) and (`c`.`id` = `o`.`customer_id`) and (`o`.`total` > 100.00) and (`dbclient`.`order_items`.`quantity` > 3)) group by `dbclient`.`c`.`city` order by `n` desc limit 10",
+  "inputs": [
+    {
+      "inputs": [
+        {
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "inputs": [
+                    {
+                      "inputs": [
+                        {
+                          "inputs": [
+                            {
+                              "alias": "o",
+                              "operation": "Table scan on o",
+                              "table_name": "orders",
+                              "access_type": "table",
+                              "actual_rows": 5000.0,
+                              "schema_name": "dbclient",
+                              "actual_loops": 1,
+                              "used_columns": [
+                                "id",
+                                "customer_id",
+                                "total"
+                              ],
+                              "estimated_rows": 5080.0,
+                              "actual_last_row_ms": 0.455346,
+                              "actual_first_row_ms": 0.057583,
+                              "estimated_total_cost": 516.0
+                            }
+                          ],
+                          "condition": "(o.total > 100.00)",
+                          "operation": "Filter: (o.total > 100.00)",
+                          "access_type": "filter",
+                          "actual_rows": 4685.0,
+                          "actual_loops": 1,
+                          "estimated_rows": 1693.16397190094,
+                          "actual_last_row_ms": 0.658882,
+                          "actual_first_row_ms": 0.059208,
+                          "estimated_total_cost": 516.0
+                        },
+                        {
+                          "inputs": [
+                            {
+                              "inputs": [
+                                {
+                                  "covering": false,
+                                  "operation": "Index lookup on order_items using PRIMARY (order_id=o.customer_id)",
+                                  "index_name": "PRIMARY",
+                                  "table_name": "order_items",
+                                  "access_type": "index",
+                                  "actual_rows": 2.5302027748132336,
+                                  "schema_name": "dbclient",
+                                  "actual_loops": 4685,
+                                  "used_columns": [
+                                    "order_id",
+                                    "product_id",
+                                    "quantity"
+                                  ],
+                                  "estimated_rows": 2.6825363636016846,
+                                  "lookup_condition": "order_id=o.customer_id",
+                                  "index_access_type": "index_lookup",
+                                  "actual_last_row_ms": 0.0006310574172892208,
+                                  "actual_first_row_ms": 0.0004884437566702241,
+                                  "estimated_total_cost": 0.5000528058339292
+                                }
+                              ],
+                              "condition": "(order_items.quantity > 3)",
+                              "operation": "Filter: (order_items.quantity > 3)",
+                              "access_type": "filter",
+                              "actual_rows": 0.5302027748132337,
+                              "actual_loops": 4685,
+                              "estimated_rows": 0.8940893551504985,
+                              "actual_last_row_ms": 0.0007561084311632872,
+                              "actual_first_row_ms": 0.0006352672358591249,
+                              "estimated_total_cost": 0.5000528058339292
+                            }
+                          ],
+                          "operation": "Remove duplicates from input sorted on PRIMARY",
+                          "index_name": "PRIMARY",
+                          "access_type": "remove_duplicates_on_index",
+                          "actual_rows": 0.5302027748132337,
+                          "actual_loops": 4685,
+                          "estimated_rows": 0.8940893551504985,
+                          "actual_last_row_ms": 0.000836138954108858,
+                          "actual_first_row_ms": 0.0006987884738527214,
+                          "estimated_total_cost": 0.5000528058339292
+                        }
+                      ],
+                      "join_type": "inner join",
+                      "operation": "Nested loop inner join",
+                      "access_type": "join",
+                      "actual_rows": 2484.0,
+                      "actual_loops": 1,
+                      "estimated_rows": 1513.839883800968,
+                      "join_algorithm": "nested_loop",
+                      "actual_last_row_ms": 4.9086490000000005,
+                      "actual_first_row_ms": 0.08125,
+                      "estimated_total_cost": 1816.779378366923
+                    },
+                    {
+                      "alias": "c",
+                      "covering": false,
+                      "operation": "Single-row index lookup on c using PRIMARY (id=o.customer_id)",
+                      "index_name": "PRIMARY",
+                      "table_name": "customers",
+                      "access_type": "index",
+                      "actual_rows": 1.0,
+                      "schema_name": "dbclient",
+                      "actual_loops": 2484,
+                      "used_columns": [
+                        "id",
+                        "city"
+                      ],
+                      "estimated_rows": 1.0,
+                      "lookup_condition": "id=o.customer_id",
+                      "index_access_type": "index_lookup",
+                      "actual_last_row_ms": 0.0004498933172302737,
+                      "actual_first_row_ms": 0.00043464653784218996,
+                      "estimated_total_cost": 0.22358139981281747
+                    }
+                  ],
+                  "join_type": "inner join",
+                  "operation": "Nested loop inner join",
+                  "access_type": "join",
+                  "actual_rows": 2484.0,
+                  "actual_loops": 1,
+                  "estimated_rows": 1513.839883800968,
+                  "join_algorithm": "nested_loop",
+                  "actual_last_row_ms": 6.239306,
+                  "actual_first_row_ms": 0.085208,
+                  "estimated_total_cost": 2346.6233376972623
+                }
+              ],
+              "operation": "Aggregate using temporary table",
+              "access_type": "temp_table_aggregate",
+              "actual_rows": 12.0,
+              "actual_loops": 1,
+              "actual_last_row_ms": 6.827416,
+              "actual_first_row_ms": 6.827416
+            }
+          ],
+          "operation": "Table scan on <temporary>",
+          "table_name": "<temporary>",
+          "access_type": "table",
+          "actual_rows": 12.0,
+          "actual_loops": 1,
+          "actual_last_row_ms": 6.8285,
+          "actual_first_row_ms": 6.827792
+        }
+      ],
+      "operation": "Sort: n DESC, limit input to 10 row(s) per chunk",
+      "access_type": "sort",
+      "actual_rows": 10.0,
+      "sort_fields": [
+        "n DESC"
+      ],
+      "actual_loops": 1,
+      "per_chunk_limit": 10,
+      "actual_last_row_ms": 6.858709,
+      "actual_first_row_ms": 6.858542
+    }
+  ],
+  "operation": "Limit: 10 row(s)",
+  "query_type": "select",
+  "access_type": "limit",
+  "actual_rows": 10.0,
+  "actual_loops": 1,
+  "limit_offset": 0,
+  "actual_last_row_ms": 6.859414999999999,
+  "actual_first_row_ms": 6.858873
+}

@@ -15,10 +15,11 @@ Connect to your project's database, look at the data, ask questions in plain wor
 [![Platforms](https://img.shields.io/badge/platforms-macOS_12%2B_Apple_silicon_%7C_Windows_10%2F11_64--bit-555555)](#download)
 [![Databases](https://img.shields.io/badge/databases-MySQL_%7C_PostgreSQL_%7C_SQLite_%7C_MongoDB_%7C_Redis-336791)](#capabilities)
 [![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://github.com/tauri-apps/tauri)
-[![Rust](https://img.shields.io/badge/Rust-1.88%2B-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Rust](https://img.shields.io/badge/Rust-1.100%2B-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)](https://react.dev/)
+[![License](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-[Quick start](#quick-start) · [Features](#capabilities) · [Architecture](#architecture) · [Walkthroughs](#walkthroughs) · [Data and security](#security) · [FAQ](#faq)
+[Quick start](#quick-start) · [Features](#capabilities) · [Architecture](#architecture) · [Walkthroughs](#walkthroughs) · [Data and security](#security) · [From source](#from-source) · [FAQ](#faq)
 
 </div>
 
@@ -30,7 +31,7 @@ Simple mode is for people who build projects with AI but don't know databases we
 
 AI is optional, and everything else works without it. Ask and the AI query writer use the AI you choose: Claude Code on your computer, the Claude API, or an OpenAI-compatible endpoint such as Ollama. By default only structure and notes are sent, never data. AI tools like Claude Code and Cursor can also read your databases through DBCubby, but only the connections you open to them, one by one. You approve every write, and they never see your passwords.
 
-**Where things stand:** There are downloads for Mac (Apple silicon) and Windows, and from 1.18.0 on the app updates itself. There is no version for Intel Macs. The Windows version has been tried on both Windows 11 and Windows 10. On MariaDB, AI tools can't read structure or data for now, and Ask can't take questions there yet; approved writes work as usual. For now this repository has installers and instructions only, no source code yet. See [What's done and what isn't](#status).
+**Where things stand:** There are downloads for Mac (Apple silicon) and Windows, and from 1.18.0 on the app updates itself. There is no version for Intel Macs. The Windows version has been tried on both Windows 11 and Windows 10. On MariaDB 10.11 to 13.x, AI tools read structure and data; Ask can't take questions there yet and waits for a later version; approved writes work as usual. From 2.0.0 on, the source code is here too, under GPL-3.0; [Running from source](#from-source) says how to build it. See [What's done and what isn't](#status).
 
 <a id="why"></a>
 ## Why DBCubby
@@ -137,6 +138,7 @@ Once you're connected, Home asks “What would you like to do?”: Ask a Questio
 - You can also choose Not This Time or Skip This Version. To stop it looking by itself, turn that off in **Settings › General › Updates**.
 - The downloaded file carries the author's signature, and DBCubby only installs it after checking that.
 - On a Mac, DBCubby has to be in the Applications folder first. It can't be updated inside the dmg.
+- A copy you build yourself from the source doesn't check for updates, and About says “Self-built”; see [Running from source](#from-source).
 
 **1.17.0 and earlier don't have this, so install the new version by hand once.** Quit DBCubby (on Windows: exit it), then download the new version:
 
@@ -251,6 +253,8 @@ Connections, passwords, query history and backups stay on your computer. When yo
 - Every connection starts at “Off”. You can choose “Schema Only”, “Read-only Queries” or “Read and Write”; production connections go no further than “Read-only Queries”.
 - You approve each write in a popup. No answer within 2 minutes counts as a refusal.
 - Every call is listed in Agent Activity, and the status bar has “Pause All Agent Access”.
+- AI tools can't read account password hashes, the SQL text other sessions are running, or the PostgreSQL settings that may hold passwords, and they don't read MongoDB's own admin, local and config databases.
+- Before the approval window opens, a change is only tried out when it can be taken back (a MariaDB sequence can't, so it isn't tried), so after you deny it nothing in the database has changed. Of Redis module commands, only those DBCubby knows to be read-only run without your approval.
 - For production databases, open only “Read-only Queries”, and use “Create Read-only Account…” to give AI tools an account of their own that can only read.
 
 ### Read-only features and backups
@@ -271,22 +275,199 @@ Connections, passwords, query history and backups stay on your computer. When yo
 | Connecting | Direct, SSH tunnel, TLS; transaction-mode poolers such as PgBouncer |
 | Systems | Mac (Apple silicon, macOS 12 or later), Windows 11 and Windows 10 (64-bit) |
 | Interface | Simple mode and the full interface; Chinese and English |
-| AI | Ask, the AI query writer, explaining a statement, why a query is slow, fixing an error, drafting notes; AI tools read through MCP and you approve writes |
+| AI | Ask, the AI query writer, explaining a statement, why a query is slow, fixing an error, drafting notes; AI tools read through MCP (MariaDB 10.11 to 13.x too, from 2.0.0 on) and you approve writes |
 | Safety net | Backup before changes, regular snapshots, restore after a preview, undo a restore, spotting changes made elsewhere |
 | Updates | From 1.18.0 on, in the app, installed only after the signature is checked |
+| Source code | Public from 2.0.0 on, under GPL-3.0. A copy you build yourself doesn't check for updates, and About says “Self-built” |
+| Open-source components | The licenses of DBCubby and of every third-party component can be read in the app: on the Mac under Help › Open-Source Components, on Windows under Open-Source Components in About |
 
 ### Not done
 
 | Area | Status |
 | --- | --- |
 | Intel Macs | No version for them |
-| AI tools and Ask on MariaDB | AI tools can't read structure or data for now, and Ask can't take questions there yet; approved writes work as usual |
+| Ask on MariaDB | Can't take questions yet; that waits for a later version. AI tools read structure and data on MariaDB 10.11 to 13.x; please upgrade older servers first, and major versions from 14 on haven't been tried yet, so they wait for a DBCubby update |
 | Ask and the AI query writer on Redis | Not supported yet |
+| Servers that only look like MySQL, such as TiDB and PlanetScale | You can connect and run queries as usual; AI tools and Ask don't read their structure or data |
 | Turso / libSQL, Firebase, Cloudflare D1, SQL Server | Not supported yet; CockroachDB connects as PostgreSQL |
 | Point-in-time recovery, cloud backups, restoring into a different kind of database | Not planned |
 | Stopping changes that go around DBCubby | Not possible; they can only be spotted afterwards and undone from a backup |
 | Code signing certificates | Not bought, so the first launch shows security prompts |
-| Source code | For now this repository has installers and instructions only, no source code yet |
+
+<a id="from-source"></a>
+## Running from source
+
+These steps were checked on an Apple silicon Mac. For building on Windows, see [docs/windows.md](docs/windows.md).
+
+### 1. Prerequisites
+
+| What | Version | What it's for |
+| --- | --- | --- |
+| macOS | 12 or later, Apple silicon | Building, running and packaging the Mac app |
+| Xcode Command Line Tools | Installed; the full Xcode isn't needed | Compiling Rust and the system parts |
+| Node.js / npm | Node.js 22 (22.12 or later), 24 or 26 | The front end, the Tauri CLI, front-end tests |
+| Rust | stable, 1.100 or later | The back end |
+| Git | Any recent version | Getting the source; the build reads the last commit's hash and date for the About box |
+| Docker | Optional | Only for the database integration tests |
+
+Install Node.js from [nodejs.org](https://nodejs.org/) and Rust as described on [rustup.rs](https://rustup.rs/). Then check:
+
+```sh
+xcode-select -p     # prints a path if the Xcode Command Line Tools are installed
+node --version      # v22.12 or a later v22, or v24 or v26
+rustc --version     # 1.100 or later
+```
+
+If your Rust is older than 1.100, run `rustup update stable` first.
+
+### 2. Get the source and install dependencies
+
+```sh
+git clone https://github.com/cj-fan-fan/dbcubby.git
+cd dbcubby
+npm ci
+```
+
+The Tauri CLI is an npm dev dependency, so `npm ci` installs it; no `cargo install` needed. Rust dependencies are downloaded on the first build.
+
+### 3. Run the development build
+
+```sh
+npm run tauri dev
+```
+
+- This starts the front-end dev server (`http://localhost:1420`), then builds and opens the app. The first Rust build takes a few minutes.
+- The development build keeps its data in `~/Library/Application Support/dev.dbclient.desktop.dev/`. Passwords go in a `passwords.json` there that only you can read, not in the Keychain.
+- The connection list, `connections.json`, is the same file the installed DBCubby uses, in `~/Library/Application Support/dev.dbclient.desktop/`. To keep the two fully apart, set the environment variable `DBCLIENT_DEV_DATA_ROOT` to an empty folder before starting; the development build then keeps the connection list and its data under it.
+- To have data to look at right away, click “Try a Sample Database” on simple mode's Home, or use **File › New Connection…**, choose SQLite and open `examples/sample.sqlite`.
+- In the development build, “Add to Claude Code…” is greyed out, so the program path inside `target/debug` never ends up in your Claude Code settings.
+
+### 4. Package
+
+```sh
+APPLE_SIGNING_IDENTITY=- npm run tauri build
+```
+
+- This makes `src-tauri/target/release/bundle/macos/DBCubby.app`, signed ad hoc.
+- Without `APPLE_SIGNING_IDENTITY=-`, the script looks in your Keychain for the first “Apple Development” certificate and signs with it, and the name on that certificate ends up in the package.
+- The package also keeps folder paths of the computer it was built on (`/Users/<account>/…`, in the source locations its error messages carry). That’s fine for your own use; know it before you give the package to someone else.
+- Your own build has the same identifier as the official one (`dev.dbclient.desktop`), so it shares the data folder and the Keychain item. After each new build, macOS asks again the first time it reads the Keychain.
+- Your own build says “Self-built” in About. It doesn’t check for updates, and an official update never replaces it. For a new version, pull the new code and build again, or download the official build from [Releases](https://github.com/cj-fan-fan/dbcubby/releases). If you change a data format, use another identifier (or set `DBCLIENT_DEV_DATA_ROOT` while developing) so the official build never meets files it can’t read.
+- How the release dmg and update packages are made and signed: [docs/release-steps.md](docs/release-steps.md).
+
+<a id="development"></a>
+## Development and checks
+
+### Before you commit
+
+```sh
+npm run build       # TypeScript type check + front-end build
+npm test            # front-end unit tests (vitest)
+cd src-tauri
+cargo test          # Rust unit tests, plus end-to-end tests on examples/sample.sqlite
+cargo clippy --all-targets -- -D warnings
+```
+
+- These four need no database of your own: without the environment variables below, the PostgreSQL, MySQL, MongoDB and Redis parts are skipped and only SQLite's run.
+- One more test, `keychain_roundtrip`, doesn't run by default because it reads and writes the login Keychain (service `dev.dbclient.desktop.test`; it removes its own item). You only need it after changing the Keychain code.
+
+### Database integration tests (optional)
+
+Each kind of database is tested only when its environment variable is set. The tests create tables, databases or keys with a fixed prefix (such as `n114_…`) and remove them afterwards. Use a database set aside for testing, never one with real data.
+
+| What | Environment variable | Test database (service in `docker-compose.yml`) |
+| --- | --- | --- |
+| PostgreSQL | `TEST_PG_URL` | `postgres` |
+| MySQL | `TEST_MYSQL_URL`; the triggers and table-lock tests also need `TEST_MYSQL_ROOT_URL` | `mysql` |
+| MongoDB | `TEST_MONGO_URL` | `mongodb` |
+| Redis | `TEST_REDIS_URL`; cluster `TEST_REDIS_CLUSTER`, sentinel `TEST_REDIS_SENTINEL`, ACL file `TEST_REDIS_ACLFILE_URL` | `redis`, `redis-cluster`, `redis-sentinel`, `redis-aclfile` |
+| Transaction-mode pooler | `TEST_PGBOUNCER_URL` | `pgbouncer` |
+| PostgreSQL set up like Supabase | `TEST_SUPA_PG_URL` | `supabase-pg` |
+| SSH tunnels and TLS | `TEST_SSH`, `TEST_SSH_JUMP`, `TEST_TLS`, `TEST_SECRETS_DIR` | The separate `docker-compose.ssh-tls.yml`; make the certificates and keys with `scripts/gen-test-secrets.sh` |
+| Other versions and servers: MariaDB, MySQL 5.7 / 8.0 / 9.x, MongoDB 4.4 / 7, Redis with modules and so on | `TEST_MARIADB_URL`, `TEST_MYSQL57_URL` and more; every variable is in [“只有 Docker 时怎么跑” in docs/development.md](docs/development.md#只有-docker-时怎么跑) (in Chinese) | Containers you start yourself with `docker run`; that section has examples |
+
+List every service in the two compose files:
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.ssh-tls.yml config --services
+```
+
+What address and privileges each variable needs, which ones can stay unset, and which test files it turns on, is in [docs/development.md](docs/development.md) (in Chinese) and at the top of `docker-compose.yml`.
+
+<a id="layout"></a>
+## Repository layout
+
+```text
+dbcubby/
+├── src/                     # front end: React + TypeScript
+│   ├── App.tsx              # entry point of the interface
+│   ├── components/          # the interface of each feature: grid, editor, Ask, health check, backups, settings…
+│   ├── lib/                 # calls into the back end, and rules with no interface (Check SQL, display rules…)
+│   ├── stores/              # interface state (Zustand)
+│   └── i18n/                # Chinese, English, and the Windows wording
+├── src-tauri/               # back end: Rust + Tauri 2
+│   ├── src/lib.rs           # app entry point: state, menus, commands
+│   ├── src/drivers/         # connections and queries for the five databases
+│   ├── src/agent/           # the AI tool (MCP) channel, permissions and approvals
+│   ├── src/backup/          # backup before changes, snapshots and restore
+│   ├── src/qa/ health/ find/ notes/   # Ask, health check, Find in Database, Database Notes
+│   ├── src/platform/        # code that depends on the system (Mac, Windows)
+│   ├── src/update/          # in-app updates
+│   ├── tests/               # integration tests; fixtures/ has sample projects for them
+│   └── tauri.conf.json      # name, version, identifier and packaging settings
+├── docs/                    # design, install, release and feature notes
+├── examples/                # the sample database sample.sqlite and setup scripts for each database
+├── docker/                  # test database settings, used with docker-compose*.yml
+├── scripts/                 # packaging, release, compatibility and update-test scripts
+├── tools/update-signer/     # the small tool that signs updates at release time
+└── assets/                  # front page images and icon sources
+```
+
+`node_modules/`, `dist/` and `src-tauri/target/` are made when you install and build, and aren't committed.
+
+<a id="documentation"></a>
+## Documentation
+
+The detailed docs are in Chinese; issues and pull requests in English are welcome.
+
+| Topic | Document |
+| --- | --- |
+| Installing, updating, where data is, removing everything | [docs/install.md](docs/install.md) |
+| How far each database and feature goes | [docs/features.md](docs/features.md) |
+| AI tools: connecting, the security model and its known limits; Database Notes; the AI query writer | [docs/agent.md](docs/agent.md) |
+| Startup, memory and size | [docs/performance.md](docs/performance.md) |
+| Architecture and folders | [docs/architecture.md](docs/architecture.md) |
+| The Windows version | [docs/windows.md](docs/windows.md) |
+| Simple mode | [docs/novice.md](docs/novice.md) |
+| Ask | [docs/qa.md](docs/qa.md) |
+| Health check | [docs/health.md](docs/health.md) |
+| Backup & Restore | [docs/backup.md](docs/backup.md) |
+| Find in Database | [docs/find.md](docs/find.md) |
+| Connect Your Project: which files are read, rules for each hosting provider | [docs/providers.md](docs/providers.md) |
+| Interface wording, Chinese and English | [docs/i18n-glossary.md](docs/i18n-glossary.md) |
+| All the tests, test databases, packaging and signing | [docs/development.md](docs/development.md) |
+| Contributing (in English and Chinese) | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| Reporting a security problem (in English and Chinese) | [SECURITY.md](SECURITY.md) |
+| Making a release | [docs/release-steps.md](docs/release-steps.md) |
+| What changed in each version | [docs/CHANGELOG.md](docs/CHANGELOG.md) |
+
+<a id="contributing"></a>
+## Contributing
+
+- Before changing something, read [docs/architecture.md](docs/architecture.md) and the document for that feature.
+- Every sentence in the interface is written in both Chinese and English: `src/i18n/zh` and `src/i18n/en` for the front end, `src-tauri/src/i18n/msg/` for the back end. Text that mentions Mac things such as Finder or the Keychain also needs its Windows wording in `src/i18n/win/`; if it's missing, `npm test` and `cargo test` fail. For wording, see [docs/i18n-glossary.md](docs/i18n-glossary.md).
+- Code that depends on the system goes in `src-tauri/src/platform/`; everything else calls it instead of checking the system itself.
+- Run the four commands under “Before you commit” first.
+- Examples and tests use made-up data only: no real connections, passwords or keys.
+- Questions and suggestions go to [Issues](https://github.com/cj-fan-fan/dbcubby/issues). Issues are public, so don't post passwords, connection addresses or real data.
+
+<a id="license"></a>
+## License
+
+DBCubby's source code is licensed under [GPL-3.0](LICENSE) (version 3 only). Two more files:
+
+- [TRADEMARKS.md](TRADEMARKS.md): the name "DBCubby" and the bear logo, as trademarks, aren't licensed with it (the GPL's section 7(e)). If you give a modified version to others, please give it another name and icon. The license of the code itself isn't affected.
+- [LICENSE-WEBVIEW2.md](LICENSE-WEBVIEW2.md): an additional permission under the GPL's section 7, so the program may be passed on together with Microsoft's WebView2Loader, which the Windows installer carries and which Microsoft provides only in compiled form.
 
 <a id="faq"></a>
 ## FAQ
@@ -347,6 +528,6 @@ In the app, open Report a Problem… (in the Help menu on a Mac, in the ☰ menu
 
 ### Open-source projects
 
-Thanks to [Tauri](https://github.com/tauri-apps/tauri), [React](https://github.com/facebook/react), [CodeMirror](https://github.com/codemirror/dev), [Glide Data Grid](https://github.com/glideapps/glide-data-grid), [Radix UI](https://github.com/radix-ui/primitives), [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss), [Zustand](https://github.com/pmndrs/zustand), [Lucide](https://github.com/lucide-icons/lucide), [Tokio](https://github.com/tokio-rs/tokio), [rusqlite](https://github.com/rusqlite/rusqlite), [rust-postgres](https://github.com/sfackler/rust-postgres), [mysql_async](https://github.com/blackbeam/mysql_async), [MongoDB Rust Driver](https://github.com/mongodb/mongo-rust-driver), [redis-rs](https://github.com/redis-rs/redis-rs), [russh](https://github.com/Eugeny/russh), [rustls](https://github.com/rustls/rustls), the [MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) and many others. Third-party components are under their own licenses.
+Thanks to [Tauri](https://github.com/tauri-apps/tauri), [React](https://github.com/facebook/react), [CodeMirror](https://github.com/codemirror/dev), [Glide Data Grid](https://github.com/glideapps/glide-data-grid), [Radix UI](https://github.com/radix-ui/primitives), [Tailwind CSS](https://github.com/tailwindlabs/tailwindcss), [Zustand](https://github.com/pmndrs/zustand), [Lucide](https://github.com/lucide-icons/lucide), [Tokio](https://github.com/tokio-rs/tokio), [rusqlite](https://github.com/rusqlite/rusqlite), [rust-postgres](https://github.com/sfackler/rust-postgres), [mysql_async](https://github.com/blackbeam/mysql_async), [MongoDB Rust Driver](https://github.com/mongodb/mongo-rust-driver), [redis-rs](https://github.com/redis-rs/redis-rs), [russh](https://github.com/Eugeny/russh), [rustls](https://github.com/rustls/rustls), the [MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) and many others. Dependency versions are as in `package-lock.json` and `src-tauri/Cargo.lock`. Third-party components are under their own licenses, whose texts are in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt), also attached to every release. The app shows them too: on the Mac under Help › Open-Source Components, on Windows under Open-Source Components in About.
 
 [Back to top](#top)

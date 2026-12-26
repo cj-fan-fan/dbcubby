@@ -1,0 +1,148 @@
+# DBCubby 1.17.0 password rules: a second table of 131 texts, written the same way, kept as a fixed
+# test: tests/loose_secrets.rs,
+# table_of_131_texts (read by secret_cases::table5). Its columns are as first written, but for
+# `status` (brought up to date) and one `expected`: w-dblink-pct (`password=%TEMP%`, Windows'
+# variable, a placeholder) is `ordinary` here, as its note says; the table first said `secret`.
+# @Z@ stands for a made-up password the test builds when it runs (secret_cases::table_pw); no password
+#   is written here. `$ecr3t@Z@` / `@dm1n@Z@`: passwords starting with `$` / `@`. Numbers like 123-456
+#   are the password as written. A1b2A1b2…: a value of 322 bytes.
+# Text: \n is a line break, \\ a backslash.
+# kind: the connection the text was typed in (the answer is the same for every kind).
+# expected: secret = must not be kept or sent; ordinary = kept as typed.
+# at_earlier2 / at_earlier3: what two earlier builds said there, 1 = taken for a password (a name means the same build in round4.tsv and round5.tsv).
+# status: ok = the answer is `expected`; limit = a password the rules miss, known (the
+#   changelog's known limits); known-fp = an ordinary text taken for a password, known (its known false
+#   positives). A change of either is a failure too: then this table is brought up to date.
+# note: why the build of the column before `status` missed the text, as read then.
+set	id	kind	expected	at_earlier2	at_earlier3	status	note	text
+round5	vf-dblink-base	postgres	secret	1	1	ok		SELECT dblink_connect('host=db user=app password=@Z@Xk')
+round5	vf-dblink-dollar	postgres	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	SELECT dblink_connect('host=db user=app password=$ecr3t@Z@')
+round5	vf-dblink-at	postgres	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	SELECT dblink_connect('host=db user=app password=@dm1n@Z@')
+round5	vf-dblink-dash	postgres	secret	1	0	ok	value starting with - * ( : ? { or a name then ( after password=: taken for a placeholder / call	SELECT dblink_connect('host=db user=app password=-@Z@Xk')
+round5	vf-dblink-star	postgres	secret	1	0	ok	value starting with - * ( : ? { or a name then ( after password=: taken for a placeholder / call	SELECT dblink_connect('host=db user=app password=*@Z@Xk')
+round5	vf-dblink-paren	postgres	secret	1	0	ok	value starting with - * ( : ? { or a name then ( after password=: taken for a placeholder / call	SELECT dblink_connect('host=db user=app password=(@Z@)Xk')
+round5	vf-dblink-callish	postgres	secret	1	0	limit	value starting with - * ( : ? { or a name then ( after password=: taken for a placeholder / call	SELECT dblink_connect('host=db user=app password=Pa55(@Z@)')
+round5	vf-dblink-pwpw	postgres	secret	1	0	limit	value is the word itself or a STOP / NOT_VALUES word (password, manager, login, default)	SELECT dblink_connect('host=db user=app password=password')
+round5	vf-dblink-manager	postgres	secret	1	0	limit	value is the word itself or a STOP / NOT_VALUES word (password, manager, login, default)	SELECT dblink_connect('host=db user=tomcat password=manager')
+round5	vf-dblink-login	postgres	secret	1	0	limit	value is the word itself or a STOP / NOT_VALUES word (password, manager, login, default)	SELECT dblink_connect('host=db user=app password=login')
+round5	vf-dblink-default	postgres	secret	1	0	limit	value is the word itself or a STOP / NOT_VALUES word (password, manager, login, default)	SELECT dblink_connect('host=db user=app password=default')
+round5	vf-dblink-postgres	postgres	secret	1	1	ok		SELECT dblink_connect('host=db user=postgres password=postgres')
+round5	vf-dblink-digits	postgres	secret	1	1	ok		SELECT dblink_connect('host=db user=app password=123456')
+round5	vf-dblink-pct	postgres	secret	1	1	ok		SELECT dblink_connect('host=db user=app password=%@Z@Xk')
+round5	vf-dblink-pctd	postgres	secret	1	1	ok		SELECT dblink_connect('host=db user=app password=%d1@Z@')
+round5	vf-dblink-colon	postgres	secret	1	0	ok	value starting with - * ( : ? { or a name then ( after password=: taken for a placeholder / call	SELECT dblink_connect('host=db user=app password=:@Z@Xk')
+round5	vf-dblink-q	postgres	secret	1	0	ok	value starting with - * ( : ? { or a name then ( after password=: taken for a placeholder / call	SELECT dblink_connect('host=db user=app password=?@Z@Xk')
+round5	vf-dblink-brace	postgres	secret	1	0	ok	value starting with - * ( : ? { or a name then ( after password=: taken for a placeholder / call	SELECT dblink_connect('host=db user=app password={@Z@Xk')
+round5	vf-dblink-dotted	postgres	secret	1	1	ok		SELECT dblink_connect('host=db user=app password=db.@Z@Xk')
+round5	vf-dblink-bang	postgres	secret	1	1	ok		SELECT dblink_connect('host=db user=app password=!@Z@Xk')
+round5	vf-dblink-hash	postgres	secret	1	1	ok		SELECT dblink_connect('host=db user=app password=#@Z@Xk')
+round5	vf-dblink-dflt-var	postgres	secret	1	1	ok		SELECT dblink_connect('host=db user=app password=${DB_PASS:-@Z@Xk}')
+round5	vf-fdw	postgres	secret	1	1	ok		CREATE USER MAPPING FOR app SERVER s OPTIONS (user 'app', password '$ecr3t@Z@')
+round5	vf-pwd-odbc	postgres	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	SELECT 'Driver={x};Server=db;Uid=app;Pwd=$ecr3t@Z@;'
+round5	vf-jdbc-q	postgres	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	SELECT 'jdbc:postgresql://db/shop?user=app&password=$ecr3t@Z@'
+round5	vf-redis-conn-dollar	redis	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	SET app:conn "host=db user=app password=$ecr3t@Z@"
+round5	vf-redis-conn-at	redis	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	SET app:conn "host=db user=app password=@dm1n@Z@"
+round5	vf-redis-arg-at	redis	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	HSET app:cfg dsn password=@dm1n@Z@
+round5	vf-redis-pwpw	redis	secret	1	0	limit	value is the word itself or a STOP / NOT_VALUES word (password, manager, login, default)	SET app:conn "host=db user=app password=password"
+round5	vf-redis-base	redis	secret	1	1	ok		HSET app:cfg dsn password=@Z@Xk
+round5	vf-mongo-dollar	mongodb	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	db.cfg.insertOne({dsn: "host=db user=app password=$ecr3t@Z@"})
+round5	vf-mongo-base	mongodb	secret	1	1	ok		db.cfg.insertOne({dsn: "host=db user=app password=@Z@Xk"})
+round5	vf-mysql-base	mysql	secret	1	1	ok		INSERT INTO cfg (dsn) VALUES ('host=db;user=app;password=@Z@Xk')
+round5	vf-mysql-dollar	mysql	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	INSERT INTO cfg (dsn) VALUES ('host=db;user=app;password=$ecr3t@Z@')
+round5	tp-comment-dollar	mysql	secret	1	1	ok		-- password: @Z@Xk ${X}\nSELECT 1
+round5	tp-env-hash	mysql	secret	1	1	ok		DB_PASS=@Z@Xk # see ${DOC}
+round5	tp-prod-staging	mysql	secret	1	1	ok		-- prod db password @Z@Xk, staging ${STAGING_PW}\nSELECT 1
+round5	tp-pw-eq-pct	mysql	secret	1	1	ok		-- password=@Z@Xk %s\nSELECT 1
+round5	tp-uah-tpl-other	mysql	secret	1	1	ok		-- app:@Z@Xk@db:5432 ${X}\nSELECT 1
+round5	tp-uah-tpl-user	mysql	secret	0	0	limit		-- ${USER}:@Z@Xk@db:5432\nSELECT 1
+round5	tp-cjk-jinja	mysql	secret	1	1	ok		-- 密码 @Z@Xk {{x}}\nSELECT 1
+round5	tp-root-pw-vault	mysql	secret	1	1	ok		-- root password is @Z@Xk see {{ vault }}\nSELECT 1
+round5	tp-env-then-url	mysql	secret	1	1	ok		DB_PASSWORD=@Z@Xk\nDB_URL=postgres://${DB_USER}:${DB_PASSWORD}@db/app
+round5	tp-eg	mysql	secret	1	1	ok		-- password=%s, e.g. password=@Z@Xk\nSELECT 1
+round5	tp-printf	mysql	secret	1	1	ok		printf("password=%s", "@Z@Xk")
+round5	tp-py-tuple	mysql	secret	1	1	ok		cur.execute("ALTER USER app PASSWORD %s", ("@Z@Xk",))
+round5	tp-py-pct	mysql	secret	1	1	ok		"ALTER USER app PASSWORD %s" % "@Z@Xk"
+round5	tp-go	mysql	secret	1	1	ok		fmt.Sprintf("password=%s", "@Z@Xk")
+round5	tp-bash-default	mysql	secret	1	1	ok		-- POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-@Z@Xk}\nSELECT 1
+round5	tp-compose-default	mysql	secret	1	1	ok		-- POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-@Z@Xk}\nSELECT 1
+round5	tp-jinja-default	mysql	secret	1	1	ok		-- password: {{ db_password | default('@Z@Xk') }}\nSELECT 1
+round5	tp-comment-same-piece	mysql	secret	0	0	limit		-- login root/@Z@Xk9,${ENV}\nSELECT 1
+round5	tp-comment-pw-then-tpl-noblank	mysql	secret	1	1	ok		-- password:@Z@Xk/${ENV}\nSELECT 1
+round5	tp-pct-after	mysql	secret	1	1	ok		-- password @Z@Xk (format: %s)\nSELECT 1
+round5	tp-word-pct	mysql	secret	1	1	ok		-- 密码：@Z@Xk%s\nSELECT 1
+round5	cj-hash123	mysql	secret	1	1	ok		-- 密码是 hash123\nSELECT 1
+round5	cj-md5pass	mysql	secret	1	1	ok		-- 密码改成 Md5Pass1\nSELECT 1
+round5	cj-bcrypt2024	mysql	secret	1	1	ok		-- 密码：bcrypt2024\nSELECT 1
+round5	cj-text123	mysql	secret	1	1	ok		-- 密码：Text123\nSELECT 1
+round5	cj-null123	mysql	secret	1	1	ok		-- 密码：null123\nSELECT 1
+round5	cj-sha256abc	mysql	secret	1	1	ok		-- 密码是 sha256abc\nSELECT 1
+round5	cj-varchar1	mysql	secret	1	1	ok		-- 密码：varchar1\nSELECT 1
+round5	cj-hash-at	mysql	secret	1	1	ok		-- 密码：Hash@123\nSELECT 1
+round5	cj-md5-dot	mysql	secret	1	1	ok		-- 密码：md5.@Z@\nSELECT 1
+round5	cj-crypt-exact	mysql	secret	1	0	limit	cjk_not_value word alone as the password	-- 密码：crypt\nSELECT 1
+round5	cj-text-exact	mysql	secret	1	0	limit	cjk_not_value word alone as the password	-- 密码：text\nSELECT 1
+round5	ct-len-then-pw	mysql	secret	1	1	ok		-- 密码：8 位 a1b2c3d4\nSELECT 1
+round5	ct-len-comma-pw	mysql	secret	1	1	ok		-- 密码：8 位，a1b2c3d4\nSELECT 1
+round5	ct-paren-len	mysql	secret	1	1	ok		-- 密码（8位）：a1b2c3d4\nSELECT 1
+round5	ct-len-colon	mysql	secret	0	0	limit		-- 密码 6 位：123456\nSELECT 1
+round5	ct-len-digits	mysql	secret	1	1	ok		-- 密码：6 位数字 123456\nSELECT 1
+round5	ct-range3	mysql	secret	1	0	limit	count_at: range of two numbers up to 3 digits (123-456) taken for a length	-- 密码：123-456\nSELECT 1
+round5	ct-range-tilde	mysql	secret	0	0	limit		-- 密码：1~9\nSELECT 1
+round5	ct-next-day	mysql	secret	1	1	ok		-- 初始密码 123456 次日起失效\nSELECT 1
+round5	ct-zi	mysql	secret	1	0	limit	count_at: unit 字 matches the start of 字母 (also 个人, 天天, 位置, 以上是)	-- 密码：123456 字母不区分大小写\nSELECT 1
+round5	ct-ge	mysql	secret	0	0	limit		-- 密码：8888 个人账户\nSELECT 1
+round5	ct-tian	mysql	secret	0	0	limit		-- 密码 1234 天天都在用\nSELECT 1
+round5	ct-yishang	mysql	secret	0	0	limit		-- 密码：666 以上是测试账号\nSELECT 1
+round5	ct-date	mysql	secret	1	1	ok		-- 密码：2024-0101\nSELECT 1
+round5	ct-wei-zhi	mysql	secret	0	0	limit		-- 密码：1234 位置在 vault\nSELECT 1
+round5	ct-full-len	mysql	secret	1	1	ok		-- 密码：８ 位 a1b2c3d4\nSELECT 1
+round5	dv-houliuwei	mysql	secret	1	1	ok		-- 密码默认为 @Z@Xk 后六位\nSELECT 1
+round5	long-pw	mysql	secret	1	1	ok		-- password=@Z@A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2
+round5	long-apikey	mysql	secret	0	0	limit		-- api_key=@Z@A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2
+round5	long-token	mysql	secret	0	0	limit		-- token: @Z@A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2
+round5	long-secret	mysql	secret	0	0	limit		-- secret=@Z@A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2
+round5	long-cjk	mysql	secret	1	1	ok		-- 密码：@Z@A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2
+round5	long-pwcolon	mysql	secret	1	1	ok		-- password: @Z@A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2:x
+round5	long-auth	mysql	secret	1	1	ok		AUTH app @Z@A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2A1b2
+round5	n-cjk-len	mysql	ordinary	0	0	ok		-- 密码改成 8 位以上\nSELECT 1
+round5	n-cjk-range	mysql	ordinary	0	0	ok		-- 密码设置为 6~20 位字母数字组合\nSELECT 1
+round5	n-pw-q	postgres	ordinary	1	0	ok		SELECT id FROM users WHERE username=? AND password=?
+round5	n-string-q	postgres	ordinary	1	0	ok		INSERT INTO logs (msg) VALUES ('login failed for password=?')
+round5	n-redis-q	redis	ordinary	1	0	ok		HSET form:1 field password=?
+round5	n-fmt	mysql	ordinary	1	0	ok		-- password=%s\nSELECT 1
+round5	w-c-dollar	mysql	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	-- password=$ecr3t@Z@\nSELECT 1
+round5	w-c-at	mysql	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	-- password=@dm1n@Z@\nSELECT 1
+round5	w-c-pwpw	mysql	secret	1	0	limit	value is the word itself or a STOP / NOT_VALUES word (password, manager, login, default)	-- password=password\nSELECT 1
+round5	w-c-pwd-dollar	mysql	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	-- pwd=$ecr3t@Z@\nSELECT 1
+round5	w-c-dbpw-dollar	mysql	secret	0	0	ok		-- DB_PASSWORD=$ecr3t@Z@\nSELECT 1
+round5	w-c-colon-dollar	mysql	secret	1	1	ok		-- password: $ecr3t@Z@\nSELECT 1
+round5	w-c-quoted	mysql	secret	1	1	ok		-- password = '$ecr3t@Z@'\nSELECT 1
+round5	w-alter	mysql	secret	1	1	ok		ALTER USER app PASSWORD '$ecr3t@Z@'
+round5	w-cjk-dollar	mysql	secret	1	1	ok		-- 密码：$ecr3t@Z@\nSELECT 1
+round5	w-mysql-p	mysql	secret	0	0	ok		mysql -uroot -p$ecr3t@Z@ shop
+round5	w-pgpassword	mysql	secret	0	0	ok		PGPASSWORD=$ecr3t@Z@ psql -h db -U app shop
+round5	w-mysql-pwd	mysql	secret	0	0	ok		export MYSQL_PWD=@dm1n@Z@
+round5	w-rediscli	redis	secret	1	1	ok		redis-cli -a $ecr3t@Z@ ping
+round5	w-auth	redis	secret	1	1	ok		AUTH app $ecr3t@Z@
+round5	w-config	redis	secret	1	1	ok		CONFIG SET requirepass @dm1n@Z@
+round5	w-conn-ssl	redis	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	SET app:conn "host=db password=$ecr3t@Z@ sslmode=require"
+round5	w-dblink-P	postgres	secret	1	1	ok		SELECT dblink_connect('host=db user=app password=P@ss$@Z@')
+round5	w-dblink-pct	postgres	ordinary	1	0	ok	Windows %NAME% variable: a placeholder, fine (expected should be ordinary-like)	SELECT dblink_connect('host=db user=app password=%TEMP%')
+round5	w-dblink-pwd-upper	postgres	secret	1	0	limit	value is the word itself or a STOP / NOT_VALUES word (password, manager, login, default)	SELECT dblink_connect('host=db user=app password=PASSWORD')
+round5	w-dblink-dollar-upper	postgres	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	SELECT dblink_connect('host=db user=app password=$ECR3T@Z@')
+round5	w-dblink-at-upper	postgres	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	SELECT dblink_connect('host=db user=app password=@ADMIN2024')
+round5	w-conninfo-pwd	postgres	secret	1	0	ok	value starting with $ or @ after password= (no space): taken for a placeholder	SELECT * FROM dblink('dbname=shop password=$ecr3t@Z@', 'SELECT 1') AS t(x int)
+round5	w-mysql-url-in-str	mysql	secret	1	1	ok		INSERT INTO cfg VALUES ('mysql://app:$ecr3t@Z@@db/shop')
+round5	wn-pw-dollar1	postgres	ordinary	1	0	ok		SELECT id FROM users WHERE password=$1
+round5	wn-pw-dollarname	postgres	ordinary	1	0	ok		SELECT dblink_connect('host=db password=$DB_PASS')
+round5	wn-pw-dollar-brace	postgres	ordinary	1	0	ok		SELECT dblink_connect('host=db password=${DB_PASS}')
+round5	wn-pw-at	mysql	ordinary	1	0	ok		SELECT * FROM users WHERE password=@hash
+round5	fa-params-before	mysql	secret	1	1	ok		params = ("@Z@Xk",)\ncur.execute("ALTER USER app IDENTIFIED BY %s", params)
+round5	fa-sql-var	mysql	secret	1	1	ok		sql = "CREATE USER u IDENTIFIED BY %s"; cur.execute(sql, ("@Z@Xk",))
+round5	fa-two-lines	mysql	secret	1	1	ok		cur.execute(\n  "ALTER USER app IDENTIFIED BY %s",\n  ("@Z@Xk",))
+round5	fa-format-I-L	postgres	secret	1	1	ok		SELECT format('ALTER ROLE %I PASSWORD %L', 'app', '@Z@Xk')
+round5	fa-format-newline	postgres	secret	1	1	ok		SELECT format('ALTER ROLE %I PASSWORD %L',\n  'app', '@Z@Xk')
+round5	fa-printf-dict	mysql	secret	1	1	ok		"password=%(pw)s" % {"pw": "@Z@Xk"}
+round5	fa-kw	mysql	secret	1	1	ok		cur.execute("ALTER USER app IDENTIFIED BY %(pw)s", {"pw": "@Z@Xk"})
+round5	fa-ph	mysql	ordinary	1	1	known-fp		cur.execute("ALTER USER app IDENTIFIED BY %s", (pw,))
+round5	fa-ph2	postgres	ordinary	0	0	ok		IDENTIFIED BY %s

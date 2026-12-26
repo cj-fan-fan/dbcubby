@@ -1,0 +1,13 @@
+-> Limit: 10 row(s)  (actual time=5.24..5.24 rows=10 loops=1)
+    -> Sort: n DESC, limit input to 10 row(s) per chunk  (actual time=5.24..5.24 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=5.23..5.23 rows=12 loops=1)
+            -> Aggregate using temporary table  (actual time=5.23..5.23 rows=12 loops=1)
+                -> Nested loop inner join  (cost=2347 rows=1514) (actual time=0.0445..4.76 rows=2484 loops=1)
+                    -> Nested loop inner join  (cost=1817 rows=1514) (actual time=0.041..3.75 rows=2484 loops=1)
+                        -> Filter: (o.total > 100.00)  (cost=516 rows=1693) (actual time=0.0325..0.503 rows=4685 loops=1)
+                            -> Table scan on o  (cost=516 rows=5080) (actual time=0.0313..0.329 rows=5000 loops=1)
+                        -> Remove duplicates from input sorted on PRIMARY  (cost=0.5 rows=0.894) (actual time=533e-6..641e-6 rows=0.53 loops=4685)
+                            -> Filter: (order_items.quantity > 3)  (cost=0.5 rows=0.894) (actual time=486e-6..581e-6 rows=0.53 loops=4685)
+                                -> Index lookup on order_items using PRIMARY (order_id=o.customer_id)  (cost=0.5 rows=2.68) (actual time=372e-6..484e-6 rows=2.53 loops=4685)
+                    -> Single-row index lookup on c using PRIMARY (id=o.customer_id)  (cost=0.224 rows=1) (actual time=325e-6..337e-6 rows=1 loops=2484)
+

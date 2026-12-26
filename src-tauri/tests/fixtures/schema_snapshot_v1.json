@@ -1,0 +1,220 @@
+{
+ "format": "dbclient-schema-snapshot",
+ "version": 1,
+ "meta": {
+  "id": "0b7c1d2e-5f60-4a71-8b92-a3b4c5d6e7f8",
+  "name": "版本 1 的样例",
+  "connId": "sample-conn",
+  "connName": "样例 SQLite",
+  "kind": "sqlite",
+  "database": "main",
+  "createdAt": 1765411200000,
+  "serverVersion": "SQLite 3.54.1"
+ },
+ "snapshot": {
+  "kind": "sqlite",
+  "database": "main",
+  "serverVersion": "SQLite 3.54.1",
+  "tables": [
+   {
+    "name": "authors",
+    "columns": [
+     {
+      "id": "c1",
+      "name": "id",
+      "dataType": "INTEGER",
+      "nullable": true,
+      "auto": "increment"
+     },
+     {
+      "id": "c2",
+      "name": "name",
+      "dataType": "VARCHAR",
+      "length": "40",
+      "nullable": false
+     },
+     {
+      "id": "c3",
+      "name": "email",
+      "dataType": "TEXT",
+      "nullable": true
+     },
+     {
+      "id": "c4",
+      "name": "score",
+      "dataType": "NUMERIC",
+      "nullable": true,
+      "default": {
+       "kind": "value",
+       "text": "0"
+      }
+     },
+     {
+      "id": "c5",
+      "name": "created_at",
+      "dataType": "TEXT",
+      "nullable": true,
+      "default": {
+       "kind": "expression",
+       "text": "CURRENT_TIMESTAMP"
+      }
+     }
+    ],
+    "primaryKey": {
+     "name": null,
+     "columns": [
+      "c1"
+     ],
+     "inline": true
+    },
+    "uniques": [
+     {
+      "id": "u1",
+      "name": "",
+      "columns": [
+       "c3"
+      ]
+     }
+    ],
+    "checks": [
+     {
+      "id": "k1",
+      "name": "",
+      "expression": "score >= 0"
+     }
+    ]
+   },
+   {
+    "name": "books",
+    "columns": [
+     {
+      "id": "c1",
+      "name": "id",
+      "dataType": "INTEGER",
+      "nullable": true
+     },
+     {
+      "id": "c2",
+      "name": "author_id",
+      "dataType": "INTEGER",
+      "nullable": false
+     },
+     {
+      "id": "c3",
+      "name": "title",
+      "dataType": "TEXT",
+      "nullable": false
+     },
+     {
+      "id": "c4",
+      "name": "price",
+      "dataType": "REAL",
+      "nullable": true,
+      "default": {
+       "kind": "value",
+       "text": "0"
+      }
+     }
+    ],
+    "primaryKey": {
+     "name": null,
+     "columns": [
+      "c1"
+     ],
+     "inline": true
+    },
+    "indexes": [
+     {
+      "id": "i1",
+      "name": "books_price_idx",
+      "parts": [
+       {
+        "column": "c4",
+        "descending": true
+       }
+      ],
+      "kind": "normal",
+      "whereClause": "price > 0"
+     },
+     {
+      "id": "i2",
+      "name": "books_title_idx",
+      "parts": [
+       {
+        "expression": "lower(title)"
+       }
+      ],
+      "kind": "normal"
+     }
+    ],
+    "foreignKeys": [
+     {
+      "id": "f1",
+      "name": "",
+      "columns": [
+       "c2"
+      ],
+      "refTable": "authors",
+      "refColumns": [
+       "id"
+      ],
+      "onUpdate": "noAction",
+      "onDelete": "cascade"
+     }
+    ]
+   },
+   {
+    "name": "extra",
+    "columns": [
+     {
+      "id": "c1",
+      "name": "id",
+      "dataType": "INTEGER",
+      "nullable": true
+     },
+     {
+      "id": "c2",
+      "name": "a",
+      "dataType": "INT",
+      "nullable": true
+     },
+     {
+      "id": "c3",
+      "name": "b",
+      "dataType": "TEXT",
+      "nullable": true
+     }
+    ],
+    "primaryKey": {
+     "name": null,
+     "columns": [
+      "c1"
+     ],
+     "inline": true
+    }
+   }
+  ],
+  "views": [
+   {
+    "name": "author_books",
+    "definition": "SELECT a.name, b.title FROM authors a JOIN books b ON b.author_id = a.id"
+   },
+   {
+    "name": "book_count",
+    "definition": "SELECT count(*) AS n FROM books"
+   },
+   {
+    "name": "cheap",
+    "definition": "SELECT * FROM author_books WHERE title <> ''"
+   }
+  ],
+  "routines": [
+   {
+    "kind": "trigger",
+    "name": "books_ai",
+    "table": "books",
+    "definition": "CREATE TRIGGER books_ai AFTER INSERT ON books BEGIN UPDATE books SET title = trim(title) WHERE id = NEW.id; END"
+   }
+  ]
+ }
+}

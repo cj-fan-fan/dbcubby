@@ -1,0 +1,208 @@
+{
+ "explainVersion": "1",
+ "stages": [
+  {
+   "$cursor": {
+    "queryPlanner": {
+     "namespace": "shop.orders",
+     "parsedQuery": {
+      "total": {
+       "$gt": 500
+      }
+     },
+     "indexFilterSet": false,
+     "queryHash": "000B1066",
+     "planCacheShapeHash": "000B1066",
+     "planCacheKey": "7A88A2AD",
+     "optimizationTimeMillis": 0,
+     "cursorType": "regular",
+     "maxIndexedOrSolutionsReached": false,
+     "maxIndexedAndSolutionsReached": false,
+     "maxScansToExplodeReached": false,
+     "prunedSimilarIndexes": false,
+     "winningPlan": {
+      "isCached": false,
+      "stage": "PROJECTION_SIMPLE",
+      "transformBy": {
+       "customerId": 1,
+       "_id": 0
+      },
+      "inputStage": {
+       "stage": "COLLSCAN",
+       "filter": {
+        "total": {
+         "$gt": 500
+        }
+       },
+       "nss": "shop.orders",
+       "direction": "forward"
+      }
+     },
+     "rejectedPlans": []
+    },
+    "executionStats": {
+     "executionSuccess": true,
+     "nReturned": 4113,
+     "executionTimeMillis": 20,
+     "totalKeysExamined": 0,
+     "totalDocsExamined": 5000,
+     "executionStages": {
+      "isCached": false,
+      "stage": "PROJECTION_SIMPLE",
+      "nReturned": 4113,
+      "executionTimeMillisEstimate": 0,
+      "works": 5001,
+      "advanced": 4113,
+      "needTime": 887,
+      "needYield": 0,
+      "saveState": 9,
+      "restoreState": 8,
+      "isEOF": 1,
+      "transformBy": {
+       "customerId": 1,
+       "_id": 0
+      },
+      "inputStage": {
+       "stage": "COLLSCAN",
+       "filter": {
+        "total": {
+         "$gt": 500
+        }
+       },
+       "nReturned": 4113,
+       "executionTimeMillisEstimate": 0,
+       "works": 5001,
+       "advanced": 4113,
+       "needTime": 887,
+       "needYield": 0,
+       "saveState": 9,
+       "restoreState": 8,
+       "isEOF": 1,
+       "nss": "shop.orders",
+       "direction": "forward",
+       "docsExamined": 5000
+      }
+     }
+    }
+   },
+   "nReturned": 4113,
+   "executionTimeMillisEstimate": 0
+  },
+  {
+   "$lookup": {
+    "from": "customers",
+    "as": "c",
+    "localField": "customerId",
+    "foreignField": "_id",
+    "unwinding": {
+     "preserveNullAndEmptyArrays": false
+    }
+   },
+   "nReturned": 4113,
+   "executionTimeMillisEstimate": 20,
+   "totalDocsExamined": 4114,
+   "totalKeysExamined": 4114,
+   "collectionScans": 0,
+   "indexesUsed": [
+    "_id_"
+   ]
+  },
+  {
+   "$group": {
+    "_id": "$c.city",
+    "n": {
+     "$sum": {
+      "$const": 1
+     }
+    },
+    "$willBeMerged": false
+   },
+   "nReturned": 1,
+   "executionTimeMillisEstimate": 20,
+   "maxAccumulatorMemoryUsageBytes": {
+    "n": 192
+   },
+   "totalOutputDataSizeBytes": 237,
+   "usedDisk": false,
+   "spills": 0,
+   "spilledDataStorageSize": 0,
+   "spilledBytes": 0,
+   "spilledRecords": 0,
+   "peakTrackedMemBytes": 208
+  },
+  {
+   "$sort": {
+    "sortKey": {
+     "n": -1
+    }
+   },
+   "totalDataSizeSortedBytesEstimate": 245,
+   "usedDisk": false,
+   "spills": 0,
+   "spilledBytes": 0,
+   "spilledRecords": 0,
+   "spilledDataStorageSize": 0,
+   "nReturned": 1,
+   "executionTimeMillisEstimate": 20,
+   "peakTrackedMemBytes": 245
+  }
+ ],
+ "queryShapeHash": "ABFB817D5C0A6CCCA962EC5F6F5DE43DCC31F47922BE9BBA8B4FC7AEE028AF8B",
+ "serverInfo": {
+  "host": "478ac076700f",
+  "port": 27017,
+  "version": "8.3.18",
+  "gitVersion": "a54b13a295381f761425b429e801ea24a4a0df66"
+ },
+ "serverParameters": {
+  "internalQueryFacetBufferSizeBytes": 104857600,
+  "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+  "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+  "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+  "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+  "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+  "internalQueryProhibitBlockingMergeOnMongoS": 0,
+  "internalQueryMaxAddToSetBytes": 104857600,
+  "internalQueryFrameworkControl": "trySbeRestricted",
+  "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+ },
+ "command": {
+  "aggregate": "orders",
+  "pipeline": [
+   {
+    "$match": {
+     "total": {
+      "$gt": 500
+     }
+    }
+   },
+   {
+    "$lookup": {
+     "from": "customers",
+     "localField": "customerId",
+     "foreignField": "_id",
+     "as": "c"
+    }
+   },
+   {
+    "$unwind": "$c"
+   },
+   {
+    "$group": {
+     "_id": "$c.city",
+     "n": {
+      "$sum": 1
+     }
+    }
+   },
+   {
+    "$sort": {
+     "n": -1
+    }
+   }
+  ],
+  "cursor": {},
+  "$db": "shop"
+ },
+ "ok": 1
+}

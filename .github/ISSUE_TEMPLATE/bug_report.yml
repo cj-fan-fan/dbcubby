@@ -1,0 +1,59 @@
+name: 报告问题 / Bug report
+description: 出错了，或者和说明不一样 / Something went wrong or works differently from the documentation
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues 是公开的：不要贴密码、连接地址、key 或真实数据。安全问题请照 [SECURITY.md](https://github.com/cj-fan-fan/dbcubby/blob/main/SECURITY.md) 私下报告。
+        Issues are public: don't paste passwords, connection strings, keys or real data. Report security problems privately as described in [SECURITY.md](https://github.com/cj-fan-fan/dbcubby/blob/main/SECURITY.md).
+  - type: input
+    id: version
+    attributes:
+      label: 版本和构建编号 / Version and build number
+      description: 「关于」里写的 / As shown in About
+      placeholder: DBCubby 2.0.0（构建 abc1234）
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: 系统 / Operating system
+      placeholder: macOS 26.2（Apple 芯片）/ Windows 11 24H2
+    validations:
+      required: true
+  - type: input
+    id: database
+    attributes:
+      label: 数据库种类和版本 / Database and version
+      placeholder: PostgreSQL 16、MySQL 8.4、MongoDB 7、Redis 7、SQLite……
+  - type: textarea
+    id: steps
+    attributes:
+      label: 怎么重现 / Steps to reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: 看到了什么，本来应该怎样 / What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: 诊断文件（可选）/ Diagnostics (optional)
+      description: |
+        **帮助 › 报告问题…**（Windows 在 ☰ 菜单）生成的文件，看过内容再附上。
+        The file made by **Help › Report a Problem…** (on Windows in the ☰ menu). Look through it before attaching it.
+  - type: checkboxes
+    id: nothing-private
+    attributes:
+      label: 确认 / Please confirm
+      options:
+        - label: 这里没有密码、连接地址、key 或真实数据 / There are no passwords, connection strings, keys or real data here
+          required: true

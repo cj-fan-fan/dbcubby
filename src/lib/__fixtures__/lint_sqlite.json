@@ -1,0 +1,314 @@
+{
+  "kind": "sqlite",
+  "sqlMode": null,
+  "tables": [
+    {
+      "schema": null,
+      "name": "app_settings",
+      "rows": null,
+      "primaryKey": [
+        "key"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "key",
+          "dataType": "TEXT",
+          "nullable": true,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "value",
+          "dataType": "TEXT",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "customers",
+      "rows": null,
+      "primaryKey": [
+        "id"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "dataType": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "email",
+          "dataType": "TEXT",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "city",
+          "dataType": "TEXT",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "is_vip",
+          "dataType": "BOOLEAN",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "balance",
+          "dataType": "DECIMAL(12, 2)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "created_at",
+          "dataType": "DATE",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "note",
+          "dataType": "TEXT",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "order_items",
+      "rows": null,
+      "primaryKey": [
+        "order_id",
+        "product_id"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "order_id",
+          "dataType": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "product_id",
+          "dataType": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "quantity",
+          "dataType": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "unit_price",
+          "dataType": "DECIMAL(10, 2)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "orders",
+      "rows": null,
+      "primaryKey": [
+        "id"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "customer_id",
+          "dataType": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "status",
+          "dataType": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ordered_at",
+          "dataType": "DATETIME",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "shipped_at",
+          "dataType": "DATETIME",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "total",
+          "dataType": "DECIMAL(12, 2)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tracking_no",
+          "dataType": "BIGINT",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "products",
+      "rows": null,
+      "primaryKey": [
+        "id"
+      ],
+      "uniques": [
+        [
+          "sku"
+        ]
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "INTEGER",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "sku",
+          "dataType": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "name",
+          "dataType": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "category",
+          "dataType": "TEXT",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "price",
+          "dataType": "DECIMAL(10, 2)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "stock",
+          "dataType": "INTEGER",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "weight_kg",
+          "dataType": "REAL",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "thumbnail",
+          "dataType": "BLOB",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "released_on",
+          "dataType": "DATE",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "order_items",
+      "fromColumns": [
+        "order_id"
+      ],
+      "to": "orders",
+      "toColumns": [
+        "id"
+      ],
+      "isVirtual": false,
+      "note": ""
+    },
+    {
+      "from": "order_items",
+      "fromColumns": [
+        "product_id"
+      ],
+      "to": "products",
+      "toColumns": [
+        "id"
+      ],
+      "isVirtual": false,
+      "note": ""
+    },
+    {
+      "from": "orders",
+      "fromColumns": [
+        "customer_id"
+      ],
+      "to": "customers",
+      "toColumns": [
+        "id"
+      ],
+      "isVirtual": false,
+      "note": ""
+    }
+  ]
+}

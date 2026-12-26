@@ -1,0 +1,22 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: <%= ENV.fetch("DB_HOST") { "localhost" } %>
+  username: n111_rails
+  password: <%= ENV['DB_PASSWORD'] %>
+  # An unrelated secret next to the database settings (leak test).
+  secret_key_base: n111_canary_rails_yml
+
+development:
+  <<: *default
+  database: n111_rails_development
+
+test:
+  <<: *default
+  database: n111_rails_test
+
+production:
+  <<: *default
+  url: <%= ENV['DATABASE_URL'] %>
+  password: <%= Rails.application.credentials.dig(:db, :password) %>

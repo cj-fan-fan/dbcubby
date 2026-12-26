@@ -1,0 +1,155 @@
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "shop.orders",
+  "parsedQuery": {
+   "$and": [
+    {
+     "currency": {
+      "$eq": "EUR"
+     }
+    },
+    {
+     "total": {
+      "$gt": 100
+     }
+    }
+   ]
+  },
+  "indexFilterSet": false,
+  "queryHash": "08F0910F",
+  "planCacheShapeHash": "08F0910F",
+  "planCacheKey": "A371DD80",
+  "optimizationTimeMillis": 1,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "prunedSimilarIndexes": false,
+  "winningPlan": {
+   "isCached": false,
+   "stage": "SORT",
+   "sortPattern": {
+    "orderedAt": -1
+   },
+   "memLimit": 104857600,
+   "limitAmount": 20,
+   "type": "simple",
+   "inputStage": {
+    "stage": "COLLSCAN",
+    "filter": {
+     "$and": [
+      {
+       "currency": {
+        "$eq": "EUR"
+       }
+      },
+      {
+       "total": {
+        "$gt": 100
+       }
+      }
+     ]
+    },
+    "nss": "shop.orders",
+    "direction": "forward"
+   }
+  },
+  "rejectedPlans": []
+ },
+ "executionStats": {
+  "executionSuccess": true,
+  "nReturned": 20,
+  "executionTimeMillis": 4,
+  "totalKeysExamined": 0,
+  "totalDocsExamined": 5000,
+  "executionStages": {
+   "isCached": false,
+   "stage": "SORT",
+   "nReturned": 20,
+   "executionTimeMillisEstimate": 0,
+   "works": 5022,
+   "advanced": 20,
+   "needTime": 5001,
+   "needYield": 0,
+   "saveState": 0,
+   "restoreState": 0,
+   "isEOF": 1,
+   "sortPattern": {
+    "orderedAt": -1
+   },
+   "memLimit": 104857600,
+   "limitAmount": 20,
+   "type": "simple",
+   "totalDataSizeSorted": 10184,
+   "usedDisk": false,
+   "spills": 0,
+   "spilledRecords": 0,
+   "spilledBytes": 0,
+   "spilledDataStorageSize": 0,
+   "peakTrackedMemBytes": 10330,
+   "inputStage": {
+    "stage": "COLLSCAN",
+    "filter": {
+     "$and": [
+      {
+       "currency": {
+        "$eq": "EUR"
+       }
+      },
+      {
+       "total": {
+        "$gt": 100
+       }
+      }
+     ]
+    },
+    "nReturned": 1226,
+    "executionTimeMillisEstimate": 0,
+    "works": 5001,
+    "advanced": 1226,
+    "needTime": 3774,
+    "needYield": 0,
+    "saveState": 0,
+    "restoreState": 0,
+    "isEOF": 1,
+    "nss": "shop.orders",
+    "direction": "forward",
+    "docsExamined": 5000
+   }
+  }
+ },
+ "queryShapeHash": "A09D86A1E8D184E9240CCBC314599059E357AB5CA7346B2860F58AB662A72CF6",
+ "command": {
+  "find": "orders",
+  "filter": {
+   "currency": "EUR",
+   "total": {
+    "$gt": 100
+   }
+  },
+  "sort": {
+   "orderedAt": -1
+  },
+  "limit": 20,
+  "$db": "shop"
+ },
+ "serverInfo": {
+  "host": "478ac076700f",
+  "port": 27017,
+  "version": "8.3.18",
+  "gitVersion": "a54b13a295381f761425b429e801ea24a4a0df66"
+ },
+ "serverParameters": {
+  "internalQueryFacetBufferSizeBytes": 104857600,
+  "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+  "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+  "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+  "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+  "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+  "internalQueryProhibitBlockingMergeOnMongoS": 0,
+  "internalQueryMaxAddToSetBytes": 104857600,
+  "internalQueryFrameworkControl": "trySbeRestricted",
+  "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+ },
+ "ok": 1
+}

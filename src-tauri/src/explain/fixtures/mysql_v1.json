@@ -1,0 +1,104 @@
+{
+  "query_block": {
+    "select_id": 1,
+    "cost_info": {
+      "query_cost": "2346.62"
+    },
+    "ordering_operation": {
+      "using_filesort": true,
+      "grouping_operation": {
+        "using_temporary_table": true,
+        "using_filesort": false,
+        "nested_loop": [
+          {
+            "table": {
+              "table_name": "o",
+              "access_type": "ALL",
+              "possible_keys": [
+                "idx_orders_customer"
+              ],
+              "rows_examined_per_scan": 5080,
+              "rows_produced_per_join": 1693,
+              "filtered": "33.33",
+              "cost_info": {
+                "read_cost": "346.68",
+                "eval_cost": "169.32",
+                "prefix_cost": "516.00",
+                "data_read_per_join": "92K"
+              },
+              "used_columns": [
+                "id",
+                "customer_id",
+                "total"
+              ],
+              "attached_condition": "(`dbclient`.`o`.`total` > 100.00)"
+            }
+          },
+          {
+            "table": {
+              "table_name": "order_items",
+              "access_type": "ref",
+              "possible_keys": [
+                "PRIMARY"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "order_id"
+              ],
+              "key_length": "8",
+              "ref": [
+                "dbclient.o.customer_id"
+              ],
+              "rows_examined_per_scan": 2,
+              "rows_produced_per_join": 1513,
+              "filtered": "33.33",
+              "loosescan": true,
+              "cost_info": {
+                "read_cost": "846.58",
+                "eval_cost": "151.38",
+                "prefix_cost": "1816.78",
+                "data_read_per_join": "35K"
+              },
+              "used_columns": [
+                "order_id",
+                "product_id",
+                "quantity"
+              ],
+              "attached_condition": "(`dbclient`.`order_items`.`quantity` > 3)"
+            }
+          },
+          {
+            "table": {
+              "table_name": "c",
+              "access_type": "eq_ref",
+              "possible_keys": [
+                "PRIMARY"
+              ],
+              "key": "PRIMARY",
+              "used_key_parts": [
+                "id"
+              ],
+              "key_length": "8",
+              "ref": [
+                "dbclient.o.customer_id"
+              ],
+              "rows_examined_per_scan": 1,
+              "rows_produced_per_join": 1693,
+              "filtered": "100.00",
+              "cost_info": {
+                "read_cost": "378.46",
+                "eval_cost": "169.32",
+                "prefix_cost": "2346.62",
+                "data_read_per_join": "2M"
+              },
+              "used_columns": [
+                "id",
+                "city"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

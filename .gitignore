@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+src-tauri/target/
+# Build info of a copy without .git (scripts/windows-package.sh writes it there, never here).
+src-tauri/.build-info
+src-tauri/gen/schemas/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# Local env / secrets
+.env
+.env.*
+!.env.example
+
+# SQLite side files of the sample database
+examples/*.sqlite-wal
+examples/*.sqlite-shm
+examples/*.sqlite-journal
+
+# Throw-away keys and certificates of the SSH / TLS test environment
+# (scripts/gen-test-secrets.sh). Never commit them.
+docker/secrets/

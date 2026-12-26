@@ -1,0 +1,8 @@
+# Sample projects for the 1.11.0 project scan (tests/project_scan.rs). Every value in them is
+# fake (n111_…); dependency folders and .env files are part of the test, so keep them.
+!.env
+!.env.*
+!node_modules/
+!.next/
+!vendor/
+!build/

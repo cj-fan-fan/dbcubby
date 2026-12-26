@@ -1,0 +1,568 @@
+{
+  "kind": "pg",
+  "sqlMode": null,
+  "tables": [
+    {
+      "schema": "analytics",
+      "name": "events",
+      "rows": 3000,
+      "primaryKey": [
+        "id"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "bigint",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "occurred_at",
+          "dataType": "timestamp with time zone",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "kind",
+          "dataType": "text",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "customer_id",
+          "dataType": "bigint",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "payload",
+          "dataType": "jsonb",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "scores",
+          "dataType": "integer[]",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "client_ip",
+          "dataType": "inet",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "session_id",
+          "dataType": "uuid",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "customers",
+      "rows": 2000,
+      "primaryKey": [
+        "id"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "bigint",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "dataType": "text",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "email",
+          "dataType": "text",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "city",
+          "dataType": "text",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "is_vip",
+          "dataType": "boolean",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "balance",
+          "dataType": "numeric(12,2)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tags",
+          "dataType": "text[]",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "created_at",
+          "dataType": "timestamp with time zone",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "note",
+          "dataType": "text",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "order_items",
+      "rows": 12500,
+      "primaryKey": [
+        "order_id",
+        "product_id"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "order_id",
+          "dataType": "bigint",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "product_id",
+          "dataType": "integer",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "quantity",
+          "dataType": "integer",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "unit_price",
+          "dataType": "numeric(10,2)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "orders",
+      "rows": 5000,
+      "primaryKey": [
+        "id"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "bigint",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "customer_id",
+          "dataType": "bigint",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "status",
+          "dataType": "text",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ordered_at",
+          "dataType": "timestamp with time zone",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "shipped_at",
+          "dataType": "timestamp with time zone",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "total",
+          "dataType": "numeric(12,2)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tracking_no",
+          "dataType": "bigint",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "meta",
+          "dataType": "json",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "products",
+      "rows": 300,
+      "primaryKey": [
+        "id"
+      ],
+      "uniques": [
+        [
+          "sku"
+        ]
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "integer",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "sku",
+          "dataType": "text",
+          "nullable": false,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "name",
+          "dataType": "text",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "category",
+          "dataType": "text",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "price",
+          "dataType": "numeric(10,2)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "stock",
+          "dataType": "integer",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "weight_kg",
+          "dataType": "double precision",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "thumbnail",
+          "dataType": "bytea",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "attributes",
+          "dataType": "jsonb",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "released_on",
+          "dataType": "date",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": "public",
+      "name": "type_samples",
+      "rows": 4,
+      "primaryKey": [
+        "id"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "integer",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "label",
+          "dataType": "text",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "small_v",
+          "dataType": "smallint",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "int_v",
+          "dataType": "integer",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "big_v",
+          "dataType": "bigint",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "numeric_v",
+          "dataType": "numeric(40,10)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "real_v",
+          "dataType": "real",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "double_v",
+          "dataType": "double precision",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "bool_v",
+          "dataType": "boolean",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "varchar_v",
+          "dataType": "character varying(40)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "char_v",
+          "dataType": "character(6)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "text_v",
+          "dataType": "text",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "bytea_v",
+          "dataType": "bytea",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "date_v",
+          "dataType": "date",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "time_v",
+          "dataType": "time without time zone",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ts_v",
+          "dataType": "timestamp without time zone",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tstz_v",
+          "dataType": "timestamp with time zone",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "interval_v",
+          "dataType": "interval",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "json_v",
+          "dataType": "json",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "jsonb_v",
+          "dataType": "jsonb",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "uuid_v",
+          "dataType": "uuid",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "inet_v",
+          "dataType": "inet",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "int_arr",
+          "dataType": "integer[]",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "text_arr",
+          "dataType": "text[]",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "analytics.events",
+      "fromColumns": [
+        "customer_id"
+      ],
+      "to": "public.customers",
+      "toColumns": [
+        "id"
+      ],
+      "isVirtual": false,
+      "note": ""
+    },
+    {
+      "from": "public.order_items",
+      "fromColumns": [
+        "order_id"
+      ],
+      "to": "public.orders",
+      "toColumns": [
+        "id"
+      ],
+      "isVirtual": false,
+      "note": ""
+    },
+    {
+      "from": "public.order_items",
+      "fromColumns": [
+        "product_id"
+      ],
+      "to": "public.products",
+      "toColumns": [
+        "id"
+      ],
+      "isVirtual": false,
+      "note": ""
+    },
+    {
+      "from": "public.orders",
+      "fromColumns": [
+        "customer_id"
+      ],
+      "to": "public.customers",
+      "toColumns": [
+        "id"
+      ],
+      "isVirtual": false,
+      "note": ""
+    }
+  ]
+}

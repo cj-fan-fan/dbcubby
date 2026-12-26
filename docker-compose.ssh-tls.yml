@@ -1,0 +1,167 @@
+# SSH tunnel and TLS test environment, on top of docker-compose.yml.
+#
+#   scripts/gen-test-secrets.sh                                   # once: keys + certificates
+#   docker compose -f docker-compose.yml -f docker-compose.ssh-tls.yml up -d --build
+#
+# What it adds (see "SSH / TLS 测试环境" in docs/development.md):
+#   - TLS on all four databases, certificates from docker/secrets (test CA):
+#       PostgreSQL ssl=on (5432), user `certuser` may log in only with a client certificate;
+#       MySQL --ssl-* (3306), user `certuser` REQUIRE X509;
+#       MongoDB preferTLS (27017), client certificate optional;
+#       Redis TLS on a second port, 127.0.0.1:6380 (6379 stays plain).
+#   - ssh-bastion (127.0.0.1:2222): jump host. It can reach ssh-internal only.
+#   - ssh-internal (127.0.0.1:2223): the tunnel's SSH server; the only container on `dbnet`
+#     besides the databases, at the fixed address 10.213.77.10. Through it the databases are
+#     reached by service name (postgres:5432, ...), which the Mac cannot resolve, and the
+#     database sees the client address 10.213.77.10 — proof that the tunnel was used.
+#   Both SSH servers: user `tunnel`, password `tunnelpw`, or the client keys in
+#   docker/secrets/ssh (authorized_keys).
+#   - redis-cluster-ssh (10.213.77.21:7001–7006) and redis-sentinel-ssh (10.213.77.22: data
+#     6390 / 6391, sentinels 26379–26381): copies of redis-cluster / redis-sentinel on `dbnet`
+#     only, announcing those addresses, so the node addresses in CLUSTER SLOTS / MOVED and the
+#     master address from the sentinels are reachable from ssh-internal (and not from the Mac).
+#     Same passwords as the plain ones. Used by tests/ssh_tls.rs (redis_cluster_through_tunnel,
+#     redis_sentinel_through_tunnel).
+#
+# The users `certuser` are created by the integration tests (tests/ssh_tls.rs) if missing.
+
+services:
+  postgres:
+    networks: [default, dbnet]
+    volumes:
+      - ./docker/secrets:/secrets:ro
+      - ./docker/postgres/pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        install -o postgres -g postgres -m 600 /secrets/postgres/server.key /var/lib/postgresql/server.key
+        install -o postgres -g postgres -m 644 /secrets/postgres/server.crt /var/lib/postgresql/server.crt
+        install -o postgres -g postgres -m 644 /secrets/ca/ca.crt /var/lib/postgresql/ca.crt
+        exec docker-entrypoint.sh postgres \
+          -c ssl=on \
+          -c ssl_cert_file=/var/lib/postgresql/server.crt \
+          -c ssl_key_file=/var/lib/postgresql/server.key \
+          -c ssl_ca_file=/var/lib/postgresql/ca.crt \
+          -c hba_file=/etc/postgresql/pg_hba.conf
+
+  mysql:
+    networks: [default, dbnet]
+    volumes:
+      - ./docker/secrets:/secrets:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        mkdir -p /etc/mysql/tls
+        install -o mysql -g mysql -m 600 /secrets/mysql/server.key /etc/mysql/tls/server.key
+        install -o mysql -g mysql -m 644 /secrets/mysql/server.crt /etc/mysql/tls/server.crt
+        install -o mysql -g mysql -m 644 /secrets/ca/ca.crt /etc/mysql/tls/ca.crt
+        exec docker-entrypoint.sh mysqld \
+          --ssl-ca=/etc/mysql/tls/ca.crt \
+          --ssl-cert=/etc/mysql/tls/server.crt \
+          --ssl-key=/etc/mysql/tls/server.key
+
+  mongodb:
+    networks: [default, dbnet]
+    volumes:
+      - ./docker/secrets:/secrets:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        mkdir -p /etc/mongo-tls
+        install -o mongodb -g mongodb -m 600 /secrets/mongodb/server.pem /etc/mongo-tls/server.pem
+        install -o mongodb -g mongodb -m 644 /secrets/ca/ca.crt /etc/mongo-tls/ca.crt
+        exec docker-entrypoint.sh mongod \
+          --tlsMode preferTLS \
+          --tlsCertificateKeyFile /etc/mongo-tls/server.pem \
+          --tlsCAFile /etc/mongo-tls/ca.crt \
+          --tlsAllowConnectionsWithoutCertificates
+
+  redis:
+    networks: [default, dbnet]
+    ports: ["127.0.0.1:6380:6380"]
+    volumes:
+      - ./docker/secrets:/secrets:ro
+    entrypoint:
+      - sh
+      - -c
+      - |
+        mkdir -p /etc/redis-tls
+        install -o redis -g redis -m 600 /secrets/redis/server.key /etc/redis-tls/server.key
+        install -o redis -g redis -m 644 /secrets/redis/server.crt /etc/redis-tls/server.crt
+        install -o redis -g redis -m 644 /secrets/ca/ca.crt /etc/redis-tls/ca.crt
+        exec docker-entrypoint.sh redis-server \
+          --protected-mode no \
+          --port 6379 \
+          --tls-port 6380 \
+          --tls-cert-file /etc/redis-tls/server.crt \
+          --tls-key-file /etc/redis-tls/server.key \
+          --tls-ca-cert-file /etc/redis-tls/ca.crt \
+          --tls-auth-clients optional
+
+  ssh-bastion:
+    build: ./docker/ssh
+    image: db-client-test-sshd
+    environment:
+      HOST_KEYS: /secrets/ssh/bastion
+    volumes:
+      - ./docker/secrets:/secrets:ro
+    ports: ["127.0.0.1:2222:22"]
+    networks: [jumpnet]
+
+  ssh-internal:
+    build: ./docker/ssh
+    image: db-client-test-sshd
+    environment:
+      HOST_KEYS: /secrets/ssh/internal
+    volumes:
+      - ./docker/secrets:/secrets:ro
+    ports: ["127.0.0.1:2223:22"]
+    networks:
+      jumpnet: {}
+      dbnet:
+        ipv4_address: 10.213.77.10
+
+  redis-cluster-ssh:
+    image: redis:7-alpine
+    environment:
+      ANNOUNCE_IP: 10.213.77.21
+    volumes:
+      - ./docker/redis-cluster/start.sh:/start.sh:ro
+    entrypoint: ["sh", "/start.sh"]
+    networks:
+      dbnet:
+        ipv4_address: 10.213.77.21
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -p 7001 -a dbclient --no-auth-warning cluster info | grep -q cluster_state:ok"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  redis-sentinel-ssh:
+    image: redis:7-alpine
+    environment:
+      ANNOUNCE_IP: 10.213.77.22
+    volumes:
+      - ./docker/redis-sentinel/start.sh:/start.sh:ro
+    entrypoint: ["sh", "/start.sh"]
+    networks:
+      dbnet:
+        ipv4_address: 10.213.77.22
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -p 26379 -a sentinelpw --no-auth-warning sentinel get-master-addr-by-name dbclient-master | grep -q 10.213.77.22"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+networks:
+  # The SSH servers' network (published ports need a non-internal network).
+  jumpnet: {}
+  # Databases and ssh-internal only; no route to the outside.
+  dbnet:
+    internal: true
+    ipam:
+      config:
+        - subnet: 10.213.77.0/24

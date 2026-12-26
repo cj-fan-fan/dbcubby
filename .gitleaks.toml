@@ -1,0 +1,20 @@
+# Settings for the secret scanner gitleaks (https://github.com/gitleaks/gitleaks).
+#
+#     gitleaks dir . --config .gitleaks.toml
+#
+# All of gitleaks' own rules are used. Exactly one line is let through: a test in
+# src-tauri/src/update/config.rs compares a minisign PUBLIC key, the one updates are
+# checked with. A public key is meant to be seen; it can't sign anything.
+#
+# Test values that only look like secrets are built from pieces in the code
+# (for example concat!("sk_", "live_", ...)), so they need no exception here.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The public key for updates, in a test (a public key, not a secret)"
+condition = "AND"
+paths = ['''(^|/)src-tauri/src/update/config\.rs$''']
+regexTarget = "line"
+regexes = ['''^\s*let key = "RWQf6LRCGA9i53mlYecO4IzT51TGPpvWucNSCh1CBM0QTaLn73Y7GFO3";$''']

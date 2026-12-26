@@ -1,0 +1,85 @@
+# Builds and tests every push to main and every pull request, on macOS (Apple silicon).
+# No secrets are used and the token can only read the repository. Nothing is packaged or
+# uploaded: official packages and update signatures are made on the maintainer's computer.
+# Database integration tests are skipped here (they need the test databases of docker-compose.yml).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-latest
+    timeout-minutes: 120
+    env:
+      # Smaller build folders: no incremental caches, no debug info and no symbol tables in the
+      # test programs. A failing test still says where it panicked (file and line) and what it
+      # got; the backtrace stays empty.
+      CARGO_INCREMENTAL: 0
+      CARGO_PROFILE_DEV_DEBUG: 0
+      CARGO_PROFILE_DEV_STRIP: symbols
+      # Two compilers at a time: the runner has 7 GB of memory, and three at once went past it.
+      CARGO_BUILD_JOBS: 2
+    steps:
+      - name: Disk space at the start
+        run: df -h /
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Rust
+        # The version the app is developed and released with. When the maintainer's computer moves
+        # to a newer Rust, change it here in the same commit, after clippy and the tests pass on it.
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --component clippy
+          rustup default 1.100.1
+          rustc --version
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+          key: cargo-${{ runner.os }}-${{ hashFiles('src-tauri/Cargo.lock', 'tools/update-signer/Cargo.lock') }}
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      # The library by itself first: it and its unit tests are the two largest compilations, and
+      # the two at once went past the runner's memory. `--bins` with the test profile builds the
+      # library with the features the tests turn on (rmcp's client), so the step after it uses
+      # it as it is; only main.rs's tests come along. `cargo build --lib` would leave those
+      # features out, and the library would be compiled again.
+      - name: cargo clippy (app library)
+        working-directory: src-tauri
+        run: cargo clippy --locked --profile test --bins -- -D warnings
+      - name: cargo clippy (app)
+        working-directory: src-tauri
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: cargo build (app library)
+        working-directory: src-tauri
+        run: cargo test --locked --no-run --bins
+      - name: cargo test (app)
+        working-directory: src-tauri
+        run: cargo test --locked
+      - name: cargo clippy (update signer)
+        working-directory: tools/update-signer
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: cargo test (update signer)
+        working-directory: tools/update-signer
+        run: cargo test --locked
+      - name: Disk space at the end
+        if: always()
+        run: |
+          df -h /
+          du -sh src-tauri/target tools/update-signer/target || true

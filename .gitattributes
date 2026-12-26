@@ -1,0 +1,3 @@
+# Windows: files are checked out as they are in the repository. Test fixtures, `include_str!`
+# and the shell scripts must not get CRLF line ends (git's autocrlf would add them).
+* -text

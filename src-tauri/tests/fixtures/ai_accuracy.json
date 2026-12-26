@@ -1,0 +1,719 @@
+{
+  "about": "AI 写查询的准确率小测（1.9.0）：30 个自然语言问题，示例库 PostgreSQL（public）、MySQL（dbclient）、SQLite（examples/sample.sqlite 的副本）。比结果不比 SQL：gold 是标准写法，goldRows 是它的结果集（tests/ai_accuracy.rs 用 AI_ACCURACY_WRITE_GOLD=1 生成）。ordered=true 的题要求顺序一致。 1.10.0：其中 10 题有英文问题（qEn），notesEn 是同一份说明的英文版；AI_LANG=en 时界面语言设成英文、用 qEn 和 notesEn，只问有 qEn 的题。",
+  "notes": {
+    "tables": {
+      "customers": {
+        "text": "客户：每个注册的客户一行",
+        "columns": {
+          "is_vip": "是否 VIP 客户",
+          "email": "邮箱；NULL 和空字符串都表示没有邮箱",
+          "balance": "账户余额（元）",
+          "created_at": "注册时间"
+        }
+      },
+      "orders": {
+        "text": "订单：每笔订单一行",
+        "columns": {
+          "status": "订单状态",
+          "total": "订单金额（元）",
+          "ordered_at": "下单时间",
+          "shipped_at": "发货时间，未发货为 NULL"
+        },
+        "values": {
+          "status": [
+            [
+              "pending",
+              "待付款"
+            ],
+            [
+              "paid",
+              "已付款"
+            ],
+            [
+              "shipped",
+              "已发货"
+            ],
+            [
+              "cancelled",
+              "已取消"
+            ]
+          ]
+        }
+      },
+      "order_items": {
+        "text": "订单明细：每笔订单里的每种商品一行",
+        "columns": {
+          "quantity": "购买数量",
+          "unit_price": "成交单价（元）"
+        }
+      },
+      "products": {
+        "text": "商品",
+        "columns": {
+          "category": "品类",
+          "stock": "库存数量",
+          "price": "标价（元）"
+        }
+      }
+    },
+    "terms": [
+      {
+        "name": "有效订单",
+        "definition": "状态不是已取消（cancelled）的订单",
+        "sql": "orders.status <> 'cancelled'",
+        "tables": [
+          "orders"
+        ]
+      },
+      {
+        "name": "销量",
+        "definition": "商品卖出的件数，按订单明细的数量求和",
+        "sql": "SUM(order_items.quantity)",
+        "tables": [
+          "order_items"
+        ]
+      }
+    ]
+  },
+  "notesEn": {
+    "tables": {
+      "customers": {
+        "text": "Customers: one row per registered customer",
+        "columns": {
+          "is_vip": "Whether the customer is a VIP",
+          "email": "Email; NULL and the empty string both mean no email",
+          "balance": "Account balance (CNY)",
+          "created_at": "Sign-up time"
+        }
+      },
+      "orders": {
+        "text": "Orders: one row per order",
+        "columns": {
+          "status": "Order status",
+          "total": "Order amount (CNY)",
+          "ordered_at": "Order time",
+          "shipped_at": "Shipping time; NULL when not shipped yet"
+        },
+        "values": {
+          "status": [
+            [
+              "pending",
+              "Awaiting payment"
+            ],
+            [
+              "paid",
+              "Paid"
+            ],
+            [
+              "shipped",
+              "Shipped"
+            ],
+            [
+              "cancelled",
+              "Cancelled"
+            ]
+          ]
+        }
+      },
+      "order_items": {
+        "text": "Order items: one row per product in each order",
+        "columns": {
+          "quantity": "Quantity bought",
+          "unit_price": "Price paid per unit (CNY)"
+        }
+      },
+      "products": {
+        "text": "Products",
+        "columns": {
+          "category": "Category",
+          "stock": "Units in stock",
+          "price": "List price (CNY)"
+        }
+      }
+    },
+    "terms": [
+      {
+        "name": "active order",
+        "definition": "An order whose status isn’t cancelled",
+        "sql": "orders.status <> 'cancelled'",
+        "tables": [
+          "orders"
+        ]
+      },
+      {
+        "name": "units sold",
+        "definition": "Number of units of a product sold: the sum of order item quantities",
+        "sql": "SUM(order_items.quantity)",
+        "tables": [
+          "order_items"
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "pg01",
+      "db": "pg",
+      "q": "有多少个 VIP 客户？",
+      "qEn": "How many VIP customers are there?",
+      "gold": "SELECT count(*) FROM customers WHERE is_vip",
+      "goldRows": [
+        [
+          "181"
+        ]
+      ]
+    },
+    {
+      "id": "pg02",
+      "db": "pg",
+      "q": "每个城市的客户数，按客户数从多到少排（城市为空的不算）",
+      "gold": "SELECT city, count(*) AS n FROM customers WHERE city IS NOT NULL GROUP BY city ORDER BY n DESC, city",
+      "ordered": false,
+      "goldRows": [
+        [
+          "Berlin",
+          "174"
+        ],
+        [
+          "Melbourne",
+          "174"
+        ],
+        [
+          "New York",
+          "174"
+        ],
+        [
+          "Sydney",
+          "174"
+        ],
+        [
+          "São Paulo",
+          "174"
+        ],
+        [
+          "Tokyo",
+          "174"
+        ],
+        [
+          "上海",
+          "174"
+        ],
+        [
+          "北京",
+          "174"
+        ],
+        [
+          "成都",
+          "174"
+        ],
+        [
+          "杭州",
+          "174"
+        ],
+        [
+          "深圳",
+          "174"
+        ]
+      ]
+    },
+    {
+      "id": "pg03",
+      "db": "pg",
+      "q": "已取消的订单有多少笔？",
+      "gold": "SELECT count(*) FROM orders WHERE status = 'cancelled'",
+      "goldRows": [
+        [
+          "500"
+        ]
+      ]
+    },
+    {
+      "id": "pg04",
+      "db": "pg",
+      "q": "2024 年每个月各有多少笔订单？按月份排",
+      "qEn": "How many orders were placed in each month of 2024? Order by month",
+      "gold": "SELECT date_trunc('month', ordered_at) AS m, count(*) FROM orders WHERE ordered_at >= '2024-01-01' AND ordered_at < '2025-01-01' GROUP BY 1 ORDER BY 1",
+      "ordered": true,
+      "goldRows": [
+        [
+          "2024-01-01 00:00:00+00",
+          "338"
+        ],
+        [
+          "2024-02-01 00:00:00+00",
+          "317"
+        ],
+        [
+          "2024-03-01 00:00:00+00",
+          "338"
+        ],
+        [
+          "2024-04-01 00:00:00+00",
+          "29"
+        ]
+      ]
+    },
+    {
+      "id": "pg05",
+      "db": "pg",
+      "q": "每个品类的销量，从高到低排",
+      "gold": "SELECT p.category, sum(oi.quantity) AS sold FROM order_items oi JOIN products p ON p.id = oi.product_id GROUP BY p.category ORDER BY sold DESC",
+      "ordered": false,
+      "goldRows": [
+        [
+          "Toys",
+          "5002"
+        ],
+        [
+          "Garden",
+          "5002"
+        ],
+        [
+          "Electronics",
+          "5001"
+        ],
+        [
+          "Kitchen",
+          "5001"
+        ],
+        [
+          "Office",
+          "4998"
+        ],
+        [
+          "Books",
+          "4996"
+        ]
+      ]
+    },
+    {
+      "id": "pg06",
+      "db": "pg",
+      "q": "每个品类有多少个商品，平均标价多少（保留两位小数）？",
+      "gold": "SELECT category, count(*), round(avg(price), 2) FROM products GROUP BY category",
+      "goldRows": [
+        [
+          "Electronics",
+          "50",
+          "198.87"
+        ],
+        [
+          "Toys",
+          "50",
+          "202.80"
+        ],
+        [
+          "Kitchen",
+          "50",
+          "201.49"
+        ],
+        [
+          "Garden",
+          "50",
+          "200.18"
+        ],
+        [
+          "Books",
+          "50",
+          "205.42"
+        ],
+        [
+          "Office",
+          "50",
+          "204.11"
+        ]
+      ]
+    },
+    {
+      "id": "pg07",
+      "db": "pg",
+      "q": "从来没下过订单的客户有多少个？",
+      "qEn": "How many customers have never placed an order?",
+      "gold": "SELECT count(*) FROM customers c WHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id)",
+      "goldRows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "pg08",
+      "db": "pg",
+      "q": "余额最高的 3 位客户的名字和余额",
+      "gold": "SELECT name, balance FROM customers ORDER BY balance DESC LIMIT 3",
+      "goldRows": [
+        [
+          "Chen Smith",
+          "14267.14"
+        ],
+        [
+          "Sven Nguyen",
+          "14264.71"
+        ],
+        [
+          "Olivia Cohen",
+          "14262.29"
+        ]
+      ]
+    },
+    {
+      "id": "pg09",
+      "db": "pg",
+      "q": "每种订单状态各有多少笔订单、金额合计多少？",
+      "qEn": "For each order status, how many orders are there and what is their total amount?",
+      "gold": "SELECT status, count(*), sum(total) FROM orders GROUP BY status",
+      "goldRows": [
+        [
+          "paid",
+          "500",
+          "767312.00"
+        ],
+        [
+          "cancelled",
+          "500",
+          "454859.00"
+        ],
+        [
+          "shipped",
+          "3000",
+          "3643326.00"
+        ],
+        [
+          "pending",
+          "1000",
+          "1200425.00"
+        ]
+      ]
+    },
+    {
+      "id": "pg10",
+      "db": "pg",
+      "q": "库存少于 10 件的商品有哪些？列出商品名和库存",
+      "gold": "SELECT name, stock FROM products WHERE stock < 10",
+      "goldRows": [
+        [
+          "Deluxe Speaker 53",
+          "9"
+        ],
+        [
+          "Smart Mug 68",
+          "4"
+        ],
+        [
+          "Deluxe Chair 136",
+          "8"
+        ],
+        [
+          "Smart Notebook 151",
+          "3"
+        ],
+        [
+          "Deluxe Backpack 219",
+          "7"
+        ],
+        [
+          "Smart Planter 234",
+          "2"
+        ]
+      ]
+    },
+    {
+      "id": "pg11",
+      "db": "pg",
+      "q": "有邮箱的客户占全部客户的百分之多少？保留一位小数",
+      "gold": "SELECT round(100.0 * count(*) FILTER (WHERE email IS NOT NULL AND email <> '') / count(*), 1) FROM customers",
+      "goldRows": [
+        [
+          "91.0"
+        ]
+      ]
+    },
+    {
+      "id": "pg12",
+      "db": "pg",
+      "q": "有效订单的平均金额是多少？保留两位小数",
+      "qEn": "What is the average amount of active orders? Round to two decimal places",
+      "gold": "SELECT round(avg(total), 2) FROM orders WHERE status <> 'cancelled'",
+      "goldRows": [
+        [
+          "1246.90"
+        ]
+      ]
+    },
+    {
+      "id": "my01",
+      "db": "mysql",
+      "q": "每个品类的库存总量",
+      "gold": "SELECT category, SUM(stock) FROM products GROUP BY category",
+      "goldRows": [
+        [
+          "Electronics",
+          "9800"
+        ],
+        [
+          "Garden",
+          "9650"
+        ],
+        [
+          "Kitchen",
+          "10300"
+        ],
+        [
+          "Toys",
+          "10150"
+        ],
+        [
+          "Office",
+          "10000"
+        ],
+        [
+          "Books",
+          "10350"
+        ]
+      ]
+    },
+    {
+      "id": "my02",
+      "db": "mysql",
+      "q": "2023 年下过订单的客户有多少个（去重）？",
+      "gold": "SELECT COUNT(DISTINCT customer_id) FROM orders WHERE ordered_at >= '2023-01-01' AND ordered_at < '2024-01-01'",
+      "goldRows": [
+        [
+          "2000"
+        ]
+      ]
+    },
+    {
+      "id": "my03",
+      "db": "mysql",
+      "q": "已付款和已发货的订单，平均每单金额多少？保留两位小数",
+      "qEn": "What is the average amount per order for paid and shipped orders? Round to two decimal places",
+      "gold": "SELECT ROUND(AVG(total), 2) FROM orders WHERE status IN ('paid', 'shipped')",
+      "goldRows": [
+        [
+          "1260.18"
+        ]
+      ]
+    },
+    {
+      "id": "my04",
+      "db": "mysql",
+      "q": "价格高于本品类平均标价的商品有多少个？",
+      "gold": "SELECT COUNT(*) FROM products p WHERE p.price > (SELECT AVG(price) FROM products q WHERE q.category = p.category)",
+      "goldRows": [
+        [
+          "150"
+        ]
+      ]
+    },
+    {
+      "id": "my05",
+      "db": "mysql",
+      "q": "每个城市有多少 VIP 客户？只列有 VIP 的城市，城市为空的不算",
+      "gold": "SELECT city, COUNT(*) FROM customers WHERE is_vip AND city IS NOT NULL GROUP BY city",
+      "goldRows": [
+        [
+          "上海",
+          "174"
+        ]
+      ]
+    },
+    {
+      "id": "my06",
+      "db": "mysql",
+      "q": "从来没有卖出过的商品有多少个？",
+      "qEn": "How many products have never been sold?",
+      "gold": "SELECT COUNT(*) FROM products p WHERE NOT EXISTS (SELECT 1 FROM order_items oi WHERE oi.product_id = p.id)",
+      "goldRows": [
+        [
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "my07",
+      "db": "mysql",
+      "q": "金额超过 1000 元的订单有多少笔？",
+      "gold": "SELECT COUNT(*) FROM orders WHERE total > 1000",
+      "goldRows": [
+        [
+          "2498"
+        ]
+      ]
+    },
+    {
+      "id": "my08",
+      "db": "mysql",
+      "q": "下过 1 单、2 单、3 单……的客户各有多少个？按下单次数排",
+      "gold": "SELECT n, COUNT(*) FROM (SELECT customer_id, COUNT(*) AS n FROM orders GROUP BY customer_id) t GROUP BY n ORDER BY n",
+      "ordered": true,
+      "goldRows": [
+        [
+          "2",
+          "1000"
+        ],
+        [
+          "3",
+          "1000"
+        ]
+      ]
+    },
+    {
+      "id": "my09",
+      "db": "mysql",
+      "q": "已发货订单从下单到发货平均隔了多少小时？保留一位小数",
+      "qEn": "For shipped orders, how many hours on average passed between ordering and shipping? Round to one decimal place",
+      "gold": "SELECT ROUND(AVG(TIMESTAMPDIFF(SECOND, ordered_at, shipped_at)) / 3600, 1) FROM orders WHERE status = 'shipped' AND shipped_at IS NOT NULL",
+      "goldRows": [
+        [
+          "80.0"
+        ]
+      ]
+    },
+    {
+      "id": "lt01",
+      "db": "sqlite",
+      "q": "一共有多少个客户？",
+      "gold": "SELECT count(*) FROM customers",
+      "goldRows": [
+        [
+          "2000"
+        ]
+      ]
+    },
+    {
+      "id": "lt02",
+      "db": "sqlite",
+      "q": "每种状态的订单各有多少笔？",
+      "gold": "SELECT status, count(*) FROM orders GROUP BY status",
+      "goldRows": [
+        [
+          "cancelled",
+          "500"
+        ],
+        [
+          "paid",
+          "500"
+        ],
+        [
+          "pending",
+          "1000"
+        ],
+        [
+          "shipped",
+          "3000"
+        ]
+      ]
+    },
+    {
+      "id": "lt03",
+      "db": "sqlite",
+      "q": "标价最高的商品叫什么，多少钱？",
+      "gold": "SELECT name, price FROM products ORDER BY price DESC LIMIT 1",
+      "goldRows": [
+        [
+          "Deluxe Lamp 300",
+          "397.99"
+        ]
+      ]
+    },
+    {
+      "id": "lt04",
+      "db": "sqlite",
+      "q": "2024 年 3 月所有订单的金额合计",
+      "qEn": "Total amount of all orders in March 2024",
+      "gold": "SELECT sum(total) FROM orders WHERE ordered_at >= '2024-03-01' AND ordered_at < '2024-04-01'",
+      "goldRows": [
+        [
+          "411371.22"
+        ]
+      ]
+    },
+    {
+      "id": "lt05",
+      "db": "sqlite",
+      "q": "每个品类的销量",
+      "gold": "SELECT p.category, sum(oi.quantity) FROM order_items oi JOIN products p ON p.id = oi.product_id GROUP BY p.category",
+      "goldRows": [
+        [
+          "Books",
+          "4996"
+        ],
+        [
+          "Electronics",
+          "5001"
+        ],
+        [
+          "Garden",
+          "5002"
+        ],
+        [
+          "Kitchen",
+          "5001"
+        ],
+        [
+          "Office",
+          "4998"
+        ],
+        [
+          "Toys",
+          "5002"
+        ]
+      ]
+    },
+    {
+      "id": "lt06",
+      "db": "sqlite",
+      "q": "买过 Electronics 品类商品的客户有多少个（去重）？",
+      "gold": "SELECT count(DISTINCT o.customer_id) FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id WHERE p.category = 'Electronics'",
+      "goldRows": [
+        [
+          "1833"
+        ]
+      ]
+    },
+    {
+      "id": "lt07",
+      "db": "sqlite",
+      "q": "按客户所在城市看，平均订单金额最高的 3 个城市（城市为空的不算），列出城市和平均金额（保留两位小数）",
+      "qEn": "By customer city, the 3 cities with the highest average order amount (leave out customers without a city); list the city and the average amount (rounded to two decimal places)",
+      "gold": "SELECT c.city, round(avg(o.total), 2) AS a FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.city IS NOT NULL GROUP BY c.city ORDER BY a DESC LIMIT 3",
+      "goldRows": [
+        [
+          "上海",
+          "1242.44"
+        ],
+        [
+          "成都",
+          "1228.81"
+        ],
+        [
+          "New York",
+          "1227.62"
+        ]
+      ]
+    },
+    {
+      "id": "lt08",
+      "db": "sqlite",
+      "q": "平均每笔订单里有几种商品？保留两位小数",
+      "gold": "SELECT round(avg(n), 2) FROM (SELECT order_id, count(*) AS n FROM order_items GROUP BY order_id)",
+      "goldRows": [
+        [
+          "2.5"
+        ]
+      ]
+    },
+    {
+      "id": "lt09",
+      "db": "sqlite",
+      "q": "没有邮箱的客户有多少个？",
+      "gold": "SELECT count(*) FROM customers WHERE email IS NULL OR email = ''",
+      "goldRows": [
+        [
+          "181"
+        ]
+      ]
+    }
+  ]
+}

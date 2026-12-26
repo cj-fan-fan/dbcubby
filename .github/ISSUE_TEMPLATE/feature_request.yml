@@ -1,0 +1,31 @@
+name: 建议功能 / Feature request
+description: 想让 DBCubby 多做一件事，或者换个做法 / Something DBCubby could do, or do differently
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先搜一下有没有人提过。Issues 是公开的：不要贴密码、连接地址、key 或真实数据。
+        Please search for an existing issue first. Issues are public: don't paste passwords, connection strings, keys or real data.
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想做什么，现在哪里不方便 / What you want to do, and what gets in the way now
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: 你想到的做法（可选）/ How it could work (optional)
+  - type: input
+    id: database
+    attributes:
+      label: 和哪种数据库有关（可选）/ Which databases it is about (optional)
+      placeholder: PostgreSQL、MySQL、MongoDB、Redis、SQLite……
+  - type: checkboxes
+    id: nothing-private
+    attributes:
+      label: 确认 / Please confirm
+      options:
+        - label: 这里没有密码、连接地址、key 或真实数据 / There are no passwords, connection strings, keys or real data here
+          required: true

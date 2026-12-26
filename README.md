@@ -17,10 +17,11 @@
 [![平台](https://img.shields.io/badge/平台-macOS_12%2B_Apple_芯片_%7C_Windows_10%2F11_64_位-555555)](#下载)
 [![数据库](https://img.shields.io/badge/数据库-MySQL_%7C_PostgreSQL_%7C_SQLite_%7C_MongoDB_%7C_Redis-336791)](#capabilities)
 [![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)](https://github.com/tauri-apps/tauri)
-[![Rust](https://img.shields.io/badge/Rust-1.88%2B-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Rust](https://img.shields.io/badge/Rust-1.100%2B-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)](https://react.dev/)
+[![许可证](https://img.shields.io/badge/许可证-GPL--3.0-blue)](LICENSE)
 
-[快速开始](#quick-start) · [核心能力](#capabilities) · [运行架构](#architecture) · [三个流程](#walkthroughs) · [数据与安全](#security) · [常见问题](#faq)
+[快速开始](#quick-start) · [核心能力](#capabilities) · [运行架构](#architecture) · [三个流程](#walkthroughs) · [数据与安全](#security) · [从源码运行](#from-source) · [常见问题](#faq)
 
 </div>
 
@@ -32,7 +33,7 @@ DBCubby 是一个又轻又快的数据库客户端，支持 MySQL、PostgreSQL�
 
 AI 是可选的，不设置也能用别的功能。问答和 AI 写查询用你自己选的 AI：本机的 Claude Code、Claude API，或者 Ollama 这类 OpenAI 兼容接口；默认只发结构和说明，不发数据。Claude Code、Cursor 这些 AI 工具也可以经 DBCubby 读库，但要你一个连接一个连接地打开，写入要你批准，它们拿不到密码。
 
-**当前阶段：** Mac 版（Apple 芯片）和 Windows 版都可以下载，1.18.0 起可以在应用里更新。没有 Intel Mac 版。Windows 版在 Windows 11 和 Windows 10 上都试过。MariaDB 上，AI 工具暂时不能读结构和数据，问答也暂时不能提问；批准后的写入照常。这里目前只有安装包和说明，还没有源码。详见 [实现边界与路线图](#status)。
+**当前阶段：** Mac 版（Apple 芯片）和 Windows 版都可以下载，1.18.0 起可以在应用里更新。没有 Intel Mac 版。Windows 版在 Windows 11 和 Windows 10 上都试过。MariaDB 10.11 到 13.x 上，AI 工具可以读结构和数据；问答还不能提问，要等以后的版本；批准后的写入照常。2.0.0 起源码也在这里，采用 GPL-3.0，怎么编译见[从源码运行](#from-source)。详见 [实现边界与路线图](#status)。
 
 <a id="why"></a>
 ## 为什么需要 DBCubby
@@ -138,6 +139,7 @@ xattr -dr com.apple.quarantine "/Applications/DBCubby.app"
 - 也可以选“这次先不装”或“跳过这个版本”。不想让它自动看，在 **设置 › 通用 › 更新** 里关掉。
 - 下载的文件带作者的签名，DBCubby 核对过才会安装。
 - Mac 上要先把 DBCubby 放在“应用程序”文件夹里，不能直接在 dmg 里更新。
+- 自己从源码编译的版本不检查更新，「关于」里写着「自己编译」，见[从源码运行](#from-source)。
 
 **1.17.0 和更早的版本没有这个功能，要手动装一次。** 先退出 DBCubby，再下载新版：
 
@@ -252,6 +254,8 @@ Turso / libSQL、Firebase、Cloudflare D1、SQL Server 暂不支持；CockroachD
 - 每个连接默认「不开放」，可以选「只看结构」「只读查询」「读写」；生产连接最多「只读查询」。
 - 写入要你在弹窗里批准，2 分钟没答复算拒绝。
 - 每次调用都记在「Agent 活动」里；状态栏可以「暂停所有 agent 访问」。
+- 账号的口令哈希、别的会话正在执行的语句原文、PostgreSQL 设置里可能放着口令的那些，AI 工具都读不到；MongoDB 自己用的 admin、local、config 库也不读。
+- 批准窗口出来以前，修改只在撤得回来时才试跑一遍（比如 MariaDB 的序列撤不回来，就不试跑），你拒绝了，库里什么都不变。Redis 模块的命令，只有 DBCubby 认得是只读的才不用批准。
 - 生产库建议只开「只读查询」，再用「一键创建只读账号…」给 AI 工具配一个专用的只读账号。
 
 ### 只读和备份
@@ -272,22 +276,197 @@ Turso / libSQL、Firebase、Cloudflare D1、SQL Server 暂不支持；CockroachD
 | 连接方式 | 直连、SSH 隧道、TLS；PgBouncer 这类事务模式的连接池 |
 | 系统 | Mac（Apple 芯片，macOS 12 或更新）、Windows 11 和 Windows 10（64 位） |
 | 界面 | 简单模式和完整界面；中文和英文 |
-| AI | 问答、AI 写查询、解释语句、为什么慢、出错了帮我改、AI 补说明；AI 工具经 MCP 读库，写入要批准 |
+| AI | 问答、AI 写查询、解释语句、为什么慢、出错了帮我改、AI 补说明；AI 工具经 MCP 读库（2.0.0 起也能读 MariaDB 10.11 到 13.x），写入要批准 |
 | 安全网 | 改之前备份、定期快照、预览后恢复、撤销恢复、发现外面的改动 |
 | 更新 | 1.18.0 起在应用里更新，核对签名以后才安装 |
+| 源码 | 2.0.0 起公开，采用 GPL-3.0。自己编译的版本不检查更新，「关于」里写着「自己编译」 |
+| 开源组件 | DBCubby 和每个第三方组件的许可都能在应用里看：Mac 在「帮助 › 开源组件」，Windows 在「关于」里的「开源组件」 |
 
 ### 没有做的
 
 | 范围 | 现状 |
 | --- | --- |
 | Intel Mac | 没有这个版本 |
-| MariaDB 上的 AI 工具和问答 | AI 工具暂时不能读结构和数据，问答也暂时不能提问；批准后的写入照常 |
+| MariaDB 上的问答 | 还不能提问，要等以后的版本。AI 工具可以读 MariaDB 10.11 到 13.x 的结构和数据；更早的版本请先升级服务器，14 及以后的大版本还没试过，等 DBCubby 更新 |
 | Redis 上的问答和 AI 写查询 | 还不支持 |
+| TiDB、PlanetScale 这类“像 MySQL”的服务器 | 可以照常连接和查询；AI 工具和问答不读它们的结构和数据 |
 | Turso / libSQL、Firebase、Cloudflare D1、SQL Server | 暂不支持；CockroachDB 按 PostgreSQL 连 |
 | 时间点恢复（PITR）、云端备份、恢复到另一种数据库 | 不做 |
 | 拦住绕开 DBCubby 的改动 | 做不到，只能事后发现、用备份恢复 |
 | 代码签名证书 | 没有买，第一次打开会有安全提示 |
-| 源码 | 这里目前只有安装包和说明，还没有源码 |
+
+<a id="from-source"></a>
+## 从源码运行
+
+下面的步骤在 Apple 芯片的 Mac 上核对过。Windows 版怎么编译，见 [docs/windows.md](docs/windows.md)。
+
+### 1. 准备环境
+
+| 依赖 | 要求 | 用来做什么 |
+| --- | --- | --- |
+| macOS | 12 或更新，Apple 芯片 | 编译、运行和打包 Mac 版 |
+| Xcode 命令行工具 | 装好就行，不需要完整的 Xcode | 编译 Rust 和系统相关的部分 |
+| Node.js / npm | Node.js 22（22.12 或更新）、24 或 26 | 前端、Tauri CLI、前端测试 |
+| Rust | stable，至少 1.100 | 后端 |
+| Git | 较新的版本即可 | 取得源码；编译时读最后一次提交的编号和日期，显示在“关于”里 |
+| Docker | 可选 | 只有数据库集成测试要用 |
+
+Node.js 从 [nodejs.org](https://nodejs.org/) 装，Rust 按 [rustup.rs](https://rustup.rs/) 的说明装。装好以后看一下：
+
+```sh
+xcode-select -p     # 打印出一个路径，就是装好了 Xcode 命令行工具
+node --version      # v22.12 或更新的 v22，或者 v24、v26
+rustc --version     # 1.100 或更新
+```
+
+Rust 比 1.100 旧的话，先运行 `rustup update stable`。
+
+### 2. 取得源码，安装依赖
+
+```sh
+git clone https://github.com/cj-fan-fan/dbcubby.git
+cd dbcubby
+npm ci
+```
+
+Tauri CLI 是 npm 的开发依赖，`npm ci` 会一起装好，不用 `cargo install`。Rust 的依赖在第一次编译时下载。
+
+### 3. 运行开发版
+
+```sh
+npm run tauri dev
+```
+
+- 它先启动前端的开发服务器（`http://localhost:1420`），再编译、打开应用。第一次编译 Rust 要几分钟。
+- 开发版的数据在 `~/Library/Application Support/dev.dbclient.desktop.dev/`。密码存在那里一个只有你自己能读的 `passwords.json` 里，不进钥匙串。
+- 连接列表 `connections.json` 和装好的 DBCubby 用的是同一个文件，在 `~/Library/Application Support/dev.dbclient.desktop/`。想完全分开，就在启动前把环境变量 `DBCLIENT_DEV_DATA_ROOT` 设成一个空文件夹，开发版会把连接列表和数据都放在那下面。
+- 想马上有数据看：在简单模式的首页点「用示例库试一试」，或者用 **文件 › 新建连接…** 选 SQLite，打开 `examples/sample.sqlite`。
+- 开发版里「添加到 Claude Code…」是灰的，免得把 `target/debug` 里的程序路径写进你的 Claude Code 配置。
+
+### 4. 打包
+
+```sh
+APPLE_SIGNING_IDENTITY=- npm run tauri build
+```
+
+- 打出来的是 `src-tauri/target/release/bundle/macos/DBCubby.app`，用临时（ad-hoc）签名。
+- 不加 `APPLE_SIGNING_IDENTITY=-` 时，脚本会去钥匙串里找第一个 “Apple Development” 证书来签名，证书上的名字会留在包里。
+- 这样打的包里还留着打包那台电脑上的文件夹路径（`/Users/<账户名>/…`，出错信息里带着源码文件的位置）。自己用没关系；要给别人用，先知道这一点。
+- 自己打的包和正式版的标识一样（`dev.dbclient.desktop`），用的是同一个数据文件夹和同一项钥匙串。每打一次新包，第一次读钥匙串时都会再问一次。
+- 自己打的包在「关于」里写着「自己编译」，不检查更新，也不会被正式版的更新换掉。要新版本，拉下新代码再编一次，或者到 [Releases](https://github.com/cj-fan-fan/dbcubby/releases) 下载正式版。改过数据格式的版本，请用别的标识，或者开发时设 `DBCLIENT_DEV_DATA_ROOT`，免得写出正式版读不了的文件。
+- 正式发布用的 dmg 和更新包怎么做、怎么签名，见 [docs/release-steps.md](docs/release-steps.md)。
+
+<a id="development"></a>
+## 开发与验证
+
+### 提交之前
+
+```sh
+npm run build       # TypeScript 类型检查 + 前端打包
+npm test            # 前端单元测试（vitest）
+cd src-tauri
+cargo test          # Rust 单元测试，加上用 examples/sample.sqlite 的端到端测试
+cargo clippy --all-targets -- -D warnings
+```
+
+- 这四条不需要另外准备数据库：没设下面那些环境变量时，PostgreSQL、MySQL、MongoDB、Redis 的那部分会跳过，只跑 SQLite 的。
+- 还有一个默认不跑的测试 `keychain_roundtrip`，会读写登录钥匙串（服务名 `dev.dbclient.desktop.test`，测试项会自己删掉）。只在改了钥匙串那部分代码时才需要。
+
+### 数据库集成测试（可选）
+
+设了对应的环境变量，才会跑那一种库的测试。测试会在库里建带固定前缀的表、库或 key（比如 `n114_…`），跑完删掉。请用专门的测试库，不要指向有真实数据的库。
+
+| 要测的 | 环境变量 | 测试库（`docker-compose.yml` 里的服务） |
+| --- | --- | --- |
+| PostgreSQL | `TEST_PG_URL` | `postgres` |
+| MySQL | `TEST_MYSQL_URL`；建触发器、锁表的那几条还要 `TEST_MYSQL_ROOT_URL` | `mysql` |
+| MongoDB | `TEST_MONGO_URL` | `mongodb` |
+| Redis | `TEST_REDIS_URL`；集群 `TEST_REDIS_CLUSTER`，哨兵 `TEST_REDIS_SENTINEL`，ACL 文件 `TEST_REDIS_ACLFILE_URL` | `redis`、`redis-cluster`、`redis-sentinel`、`redis-aclfile` |
+| 事务模式连接池 | `TEST_PGBOUNCER_URL` | `pgbouncer` |
+| 模拟 Supabase 的 PostgreSQL | `TEST_SUPA_PG_URL` | `supabase-pg` |
+| SSH 隧道和 TLS | `TEST_SSH`、`TEST_SSH_JUMP`、`TEST_TLS`、`TEST_SECRETS_DIR` | 另一个文件 `docker-compose.ssh-tls.yml`；证书和密钥用 `scripts/gen-test-secrets.sh` 生成 |
+| MariaDB、MySQL 5.7 / 8.0 / 9.x、MongoDB 4.4 / 7、带模块的 Redis 等 | `TEST_MARIADB_URL`、`TEST_MYSQL57_URL` 等，全部变量见 [docs/development.md 的「只有 Docker 时怎么跑」](docs/development.md#只有-docker-时怎么跑) | 自己用 `docker run` 起的容器，例子在同一节 |
+
+列出两个 compose 文件里所有的服务：
+
+```sh
+docker compose -f docker-compose.yml -f docker-compose.ssh-tls.yml config --services
+```
+
+每个变量要什么样的地址和权限、哪些可以不设、对应哪些测试文件，见 [docs/development.md](docs/development.md) 和 `docker-compose.yml` 开头的说明。
+
+<a id="layout"></a>
+## 仓库导览
+
+```text
+dbcubby/
+├── src/                     # 前端：React + TypeScript
+│   ├── App.tsx              # 界面入口
+│   ├── components/          # 各功能的界面：表格、编辑器、问答、体检、备份、设置……
+│   ├── lib/                 # 调用后端的接口，和不带界面的规则（核对 SQL、显示规则等）
+│   ├── stores/              # 界面状态（Zustand）
+│   └── i18n/                # 中文、英文，以及 Windows 上的说法
+├── src-tauri/               # 后端：Rust + Tauri 2
+│   ├── src/lib.rs           # 应用入口：状态、菜单、命令注册
+│   ├── src/drivers/         # 五种数据库的连接和查询
+│   ├── src/agent/           # AI 工具（MCP）的通道、权限和审批
+│   ├── src/backup/          # 改之前备份、快照和恢复
+│   ├── src/qa/ health/ find/ notes/   # 问答、体检、在库里查找、库的说明
+│   ├── src/platform/        # 只和系统有关的代码（Mac、Windows）
+│   ├── src/update/          # 应用内更新
+│   ├── tests/               # 集成测试；fixtures/ 里是测试用的样例项目
+│   └── tauri.conf.json      # 名字、版本、标识和打包设置
+├── docs/                    # 设计、安装、发布和各功能的说明
+├── examples/                # 示例库 sample.sqlite 和各种库的建库脚本
+├── docker/                  # 测试库的配置，和 docker-compose*.yml 一起用
+├── scripts/                 # 打包、发布、兼容性和更新测试的脚本
+├── tools/update-signer/     # 发布时给更新签名的小工具
+└── assets/                  # 首页的图和图标原稿
+```
+
+`node_modules/`、`dist/` 和 `src-tauri/target/` 是装依赖和编译时生成的，不提交。
+
+<a id="documentation"></a>
+## 文档索引
+
+| 主题 | 文档 |
+| --- | --- |
+| 安装、更新、数据在哪、怎么彻底删除 | [docs/install.md](docs/install.md) |
+| 每种库、每个功能做到了哪一步 | [docs/features.md](docs/features.md) |
+| AI 工具连库：怎么连、安全模型和已知限制；库的说明；AI 写查询 | [docs/agent.md](docs/agent.md) |
+| 启动、内存、大小 | [docs/performance.md](docs/performance.md) |
+| 架构和目录 | [docs/architecture.md](docs/architecture.md) |
+| Windows 版 | [docs/windows.md](docs/windows.md) |
+| 简单模式 | [docs/novice.md](docs/novice.md) |
+| 问答 | [docs/qa.md](docs/qa.md) |
+| 数据库体检 | [docs/health.md](docs/health.md) |
+| 备份和恢复 | [docs/backup.md](docs/backup.md) |
+| 在库里查找 | [docs/find.md](docs/find.md) |
+| 连上你的项目：读哪些文件，各家托管数据库的规则 | [docs/providers.md](docs/providers.md) |
+| 界面用词（中英对照） | [docs/i18n-glossary.md](docs/i18n-glossary.md) |
+| 全部测试、测试库、打包和签名 | [docs/development.md](docs/development.md) |
+| 参与开发 | [CONTRIBUTING.md](CONTRIBUTING.md) |
+| 报告安全问题 | [SECURITY.md](SECURITY.md) |
+| 怎么发一个版本 | [docs/release-steps.md](docs/release-steps.md) |
+| 每个版本改了什么 | [docs/CHANGELOG.md](docs/CHANGELOG.md) |
+
+<a id="contributing"></a>
+## 协作开发
+
+- 改动之前，先读 [docs/architecture.md](docs/architecture.md) 和对应功能的文档。
+- 界面上的每一句话都要写中文和英文两份：前端在 `src/i18n/zh`、`src/i18n/en`，后端在 `src-tauri/src/i18n/msg/`。提到访达、钥匙串这类 Mac 上的说法时，还要在 `src/i18n/win/` 里写 Windows 的说法；漏了的话，`npm test` 和 `cargo test` 会失败。用词见 [docs/i18n-glossary.md](docs/i18n-glossary.md)。
+- 只和系统有关的代码放在 `src-tauri/src/platform/`，别处调用它，不另写按系统区分的代码。
+- 提交前跑一遍「提交之前」那四条。
+- 示例和测试只用编造的数据，不放真实的连接、密码和 key。
+- 问题和建议请到 [Issues](https://github.com/cj-fan-fan/dbcubby/issues)。Issues 是公开的，请不要贴密码、连接地址或真实数据。
+
+<a id="license"></a>
+## 许可
+
+DBCubby 的源码采用 [GPL-3.0](LICENSE)（只限第 3 版）。另外两个文件：
+
+- [TRADEMARKS.md](TRADEMARKS.md)：“DBCubby”这个名字和小熊图标作为商标，不随许可授权（GPL 第 7 条第 e 项）。改过的版本要给别人用，请换一个名字和图标。代码本身的授权不受影响。
+- [LICENSE-WEBVIEW2.md](LICENSE-WEBVIEW2.md)：按 GPL 第 7 条给出的一条额外许可，允许和微软的 WebView2Loader 一起发布。Windows 安装包里带着它，微软只提供编译好的版本。
 
 <a id="faq"></a>
 ## 常见问题
@@ -348,6 +527,6 @@ DB Client 从 1.15.1 起改名为 DBCubby，数据都不变。先退出旧的，
 
 ### 使用的开源组件
 
-感谢 [Tauri](https://github.com/tauri-apps/tauri)、[React](https://github.com/facebook/react)、[CodeMirror](https://github.com/codemirror/dev)、[Glide Data Grid](https://github.com/glideapps/glide-data-grid)、[Radix UI](https://github.com/radix-ui/primitives)、[Tailwind CSS](https://github.com/tailwindlabs/tailwindcss)、[Zustand](https://github.com/pmndrs/zustand)、[Lucide](https://github.com/lucide-icons/lucide)、[Tokio](https://github.com/tokio-rs/tokio)、[rusqlite](https://github.com/rusqlite/rusqlite)、[rust-postgres](https://github.com/sfackler/rust-postgres)、[mysql_async](https://github.com/blackbeam/mysql_async)、[MongoDB Rust Driver](https://github.com/mongodb/mongo-rust-driver)、[redis-rs](https://github.com/redis-rs/redis-rs)、[russh](https://github.com/Eugeny/russh)、[rustls](https://github.com/rustls/rustls) 和 [MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) 等项目。第三方组件遵循各自的许可。
+感谢 [Tauri](https://github.com/tauri-apps/tauri)、[React](https://github.com/facebook/react)、[CodeMirror](https://github.com/codemirror/dev)、[Glide Data Grid](https://github.com/glideapps/glide-data-grid)、[Radix UI](https://github.com/radix-ui/primitives)、[Tailwind CSS](https://github.com/tailwindlabs/tailwindcss)、[Zustand](https://github.com/pmndrs/zustand)、[Lucide](https://github.com/lucide-icons/lucide)、[Tokio](https://github.com/tokio-rs/tokio)、[rusqlite](https://github.com/rusqlite/rusqlite)、[rust-postgres](https://github.com/sfackler/rust-postgres)、[mysql_async](https://github.com/blackbeam/mysql_async)、[MongoDB Rust Driver](https://github.com/mongodb/mongo-rust-driver)、[redis-rs](https://github.com/redis-rs/redis-rs)、[russh](https://github.com/Eugeny/russh)、[rustls](https://github.com/rustls/rustls) 和 [MCP Rust SDK](https://github.com/modelcontextprotocol/rust-sdk) 等项目。依赖的版本以 `package-lock.json` 和 `src-tauri/Cargo.lock` 为准，第三方组件遵循各自的许可，原文都在 [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt) 里，每个版本的下载页也附了一份。应用里也能看：Mac 在「帮助 › 开源组件」，Windows 在「关于」里的「开源组件」。
 
 [返回顶部](#top)

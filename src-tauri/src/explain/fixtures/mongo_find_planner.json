@@ -1,0 +1,75 @@
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "shop.orders",
+  "parsedQuery": {
+   "status": {
+    "$eq": "paid"
+   }
+  },
+  "indexFilterSet": false,
+  "queryHash": "F7CB0027",
+  "planCacheShapeHash": "F7CB0027",
+  "planCacheKey": "F1FC435E",
+  "optimizationTimeMillis": 0,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "prunedSimilarIndexes": false,
+  "winningPlan": {
+   "isCached": false,
+   "stage": "FETCH",
+   "nss": "shop.orders",
+   "inputStage": {
+    "stage": "IXSCAN",
+    "nss": "shop.orders",
+    "keyPattern": {
+     "status": 1
+    },
+    "indexName": "status_1",
+    "isMultiKey": false,
+    "multiKeyPaths": {
+     "status": []
+    },
+    "isUnique": false,
+    "isSparse": false,
+    "isPartial": false,
+    "indexVersion": 2,
+    "direction": "forward",
+    "indexBounds": {
+     "status": [
+      "[\"paid\", \"paid\"]"
+     ]
+    }
+   }
+  },
+  "rejectedPlans": []
+ },
+ "queryShapeHash": "A4868DC6DDF6DD2B27232D970900EF6C968EB1104B001251B63CBF3EF4F4067D",
+ "command": {
+  "find": "orders",
+  "filter": {
+   "status": "paid"
+  },
+  "$db": "shop"
+ },
+ "serverInfo": {
+  "host": "478ac076700f",
+  "port": 27017,
+  "version": "8.3.18",
+  "gitVersion": "a54b13a295381f761425b429e801ea24a4a0df66"
+ },
+ "serverParameters": {
+  "internalQueryFacetBufferSizeBytes": 104857600,
+  "internalDocumentSourceGroupMaxMemoryBytes": 104857600,
+  "internalQueryMaxBlockingSortMemoryUsageBytes": 104857600,
+  "internalDocumentSourceSetWindowFieldsMaxMemoryBytes": 104857600,
+  "internalQueryFacetMaxOutputDocSizeBytes": 104857600,
+  "internalLookupStageIntermediateDocumentMaxSizeBytes": 104857600,
+  "internalQueryProhibitBlockingMergeOnMongoS": 0,
+  "internalQueryMaxAddToSetBytes": 104857600,
+  "internalQueryFrameworkControl": "trySbeRestricted",
+  "internalQueryPlannerIgnoreIndexWithCollationForRegex": 1
+ },
+ "ok": 1
+}

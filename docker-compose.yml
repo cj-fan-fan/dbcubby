@@ -1,0 +1,170 @@
+# Database servers for local integration tests (nothing here is needed to run the app).
+#
+#   docker compose up -d            # all four (plus the one-shot Redis sample loader)
+#   docker compose up -d postgres   # just one
+#
+# Then, for example:
+#   TEST_PG_URL=postgres://dbclient:dbclient@localhost:5432/dbclient \
+#     cargo test --manifest-path src-tauri/Cargo.toml --test postgres
+#
+# Credentials are throw-away test values; ports are bound to 127.0.0.1 only.
+
+name: db-client-test
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: dbclient
+      POSTGRES_PASSWORD: dbclient
+      POSTGRES_DB: dbclient
+    ports: ["127.0.0.1:5432:5432"]
+    volumes:
+      # Sample data, loaded on the first start of an empty data volume.
+      - ./examples/postgres:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dbclient -d dbclient"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # A second PostgreSQL that looks like a Supabase project (port 5434), for the health check
+  # (1.13.0, tests/health.rs, TEST_SUPA_PG_URL=postgres://dbclient:dbclient@localhost:5434/dbclient):
+  # roles anon / authenticated / service_role / authenticator with pgrst.db_schemas, the auth
+  # schema with auth.uid() and Supabase's default grants (docker/supabase-pg/init.sql). Kept
+  # apart so the RLS tests can't touch the sample database on 5432.
+  supabase-pg:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: dbclient
+      POSTGRES_PASSWORD: dbclient
+      POSTGRES_DB: dbclient
+    ports: ["127.0.0.1:5434:5432"]
+    volumes:
+      - ./docker/supabase-pg:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dbclient -d dbclient"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # PgBouncer in transaction mode (port 6432) in front of `postgres`, no prepared statements
+  # kept (docker/pgbouncer/start.sh): the transaction-pool mode of 1.11.0
+  # (tests/pgbouncer.rs, TEST_PGBOUNCER_URL). Start it alone with
+  # `docker compose up -d --no-deps pgbouncer` when postgres already runs.
+  pgbouncer:
+    image: alpine:3.20
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./docker/pgbouncer/start.sh:/start.sh:ro
+    entrypoint: ["sh", "/start.sh"]
+    ports: ["127.0.0.1:6432:6432"]
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 6432"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: dbclient
+      MYSQL_DATABASE: dbclient
+      MYSQL_USER: dbclient
+      MYSQL_PASSWORD: dbclient
+    ports: ["127.0.0.1:3306:3306"]
+    volumes:
+      # Sample data (databases `dbclient` and `inventory`), loaded on the first start.
+      - ./examples/mysql:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-udbclient", "-pdbclient"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  mongodb:
+    image: mongo:8
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: dbclient
+      MONGO_INITDB_ROOT_PASSWORD: dbclient
+    ports: ["127.0.0.1:27017:27017"]
+    volumes:
+      # Sample data (databases `shop` and `analytics`), loaded on the first start.
+      - ./examples/mongodb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  # Loads the Redis sample data (examples/redis/seed.sh) once Redis is up, then exits.
+  # Skips when it is already there, so restarts keep your changes.
+  redis-seed:
+    image: redis:7-alpine
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./examples/redis:/seed:ro
+    entrypoint: ["sh", "/seed/seed.sh"]
+    restart: "no"
+
+  # Redis Cluster, 3 masters + 3 replicas in one container (docker/redis-cluster/start.sh):
+  # nodes announce 127.0.0.1:7001–7006, published 1:1, so the addresses in CLUSTER SLOTS and
+  # MOVED replies work from the Mac. Password `dbclient`.
+  redis-cluster:
+    image: redis:7-alpine
+    volumes:
+      - ./docker/redis-cluster/start.sh:/start.sh:ro
+    entrypoint: ["sh", "/start.sh"]
+    ports:
+      - "127.0.0.1:7001-7006:7001-7006"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -p 7001 -a dbclient --no-auth-warning cluster info | grep -q cluster_state:ok"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  # Redis Sentinel: master 6390, replica 6391, sentinels 26379–26381 in one container
+  # (docker/redis-sentinel/start.sh), all announcing 127.0.0.1. Master name `dbclient-master`;
+  # data nodes password `dbclient`, sentinels `sentinelpw`.
+  redis-sentinel:
+    image: redis:7-alpine
+    volumes:
+      - ./docker/redis-sentinel/start.sh:/start.sh:ro
+    entrypoint: ["sh", "/start.sh"]
+    ports:
+      - "127.0.0.1:6390-6391:6390-6391"
+      - "127.0.0.1:26379-26381:26379-26381"
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -p 26379 -a sentinelpw --no-auth-warning sentinel get-master-addr-by-name dbclient-master | grep -q 127.0.0.1"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+
+  # Redis with an ACL file (port 6393), for "ACL SAVE" in the users page (tests/users.rs,
+  # TEST_REDIS_ACLFILE_URL). requirepass and aclfile do not mix, so the default user's password
+  # `dbclient` is written into the ACL file on first start; nothing is kept between restarts.
+  redis-aclfile:
+    image: redis:7-alpine
+    entrypoint:
+      - sh
+      - -c
+      - 'echo "user default on >dbclient ~* &* +@all" > /tmp/users.acl && exec redis-server --port 6393 --aclfile /tmp/users.acl --save ""'
+    ports: ["127.0.0.1:6393:6393"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "-p", "6393", "-a", "dbclient", "--no-auth-warning", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 30

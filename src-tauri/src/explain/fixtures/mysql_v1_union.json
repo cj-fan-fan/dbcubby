@@ -1,0 +1,105 @@
+{
+  "query_block": {
+    "union_result": {
+      "using_temporary_table": false,
+      "query_specifications": [
+        {
+          "dependent": false,
+          "cacheable": true,
+          "query_block": {
+            "select_id": 1,
+            "cost_info": {
+              "query_cost": "516.00"
+            },
+            "table": {
+              "table_name": "orders",
+              "access_type": "ALL",
+              "rows_examined_per_scan": 5080,
+              "rows_produced_per_join": 1270,
+              "filtered": "25.00",
+              "cost_info": {
+                "read_cost": "389.00",
+                "eval_cost": "127.00",
+                "prefix_cost": "516.00",
+                "data_read_per_join": "69K"
+              },
+              "used_columns": [
+                "id",
+                "customer_id",
+                "status",
+                "ordered_at",
+                "shipped_at",
+                "total",
+                "tracking_no",
+                "meta"
+              ],
+              "attached_condition": "(`dbclient`.`orders`.`status` = 'paid')"
+            }
+          }
+        },
+        {
+          "dependent": false,
+          "cacheable": true,
+          "query_block": {
+            "select_id": 2,
+            "cost_info": {
+              "query_cost": "516.00"
+            },
+            "table": {
+              "table_name": "orders",
+              "access_type": "ALL",
+              "rows_examined_per_scan": 5080,
+              "rows_produced_per_join": 1693,
+              "filtered": "33.33",
+              "cost_info": {
+                "read_cost": "8.00",
+                "eval_cost": "169.32",
+                "prefix_cost": "516.00",
+                "data_read_per_join": "92K"
+              },
+              "used_columns": [
+                "id",
+                "customer_id",
+                "status",
+                "ordered_at",
+                "shipped_at",
+                "total",
+                "tracking_no",
+                "meta"
+              ],
+              "attached_condition": "(`dbclient`.`orders`.`total` > (/* select#3 */ select avg(`dbclient`.`orders`.`total`) from `dbclient`.`orders`))",
+              "attached_subqueries": [
+                {
+                  "dependent": false,
+                  "cacheable": true,
+                  "query_block": {
+                    "select_id": 3,
+                    "cost_info": {
+                      "query_cost": "516.00"
+                    },
+                    "table": {
+                      "table_name": "orders",
+                      "access_type": "ALL",
+                      "rows_examined_per_scan": 5080,
+                      "rows_produced_per_join": 5080,
+                      "filtered": "100.00",
+                      "cost_info": {
+                        "read_cost": "8.00",
+                        "eval_cost": "508.00",
+                        "prefix_cost": "516.00",
+                        "data_read_per_join": "277K"
+                      },
+                      "used_columns": [
+                        "total"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

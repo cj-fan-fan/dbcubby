@@ -1,0 +1,16 @@
+project_id = "n111-supabase-local"
+
+[api]
+enabled = true
+port = 54321
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 15
+
+[auth]
+jwt_secret = "n111_canary_supabase"
+
+[auth.external.github]
+secret = "n111_canary_supabase_gh"

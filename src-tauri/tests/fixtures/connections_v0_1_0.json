@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "connections": [
+    {
+      "id": "n010-pg",
+      "name": "n010 订单库（生产）",
+      "kind": "postgres",
+      "color": "red",
+      "environment": "prod",
+      "host": "db.corp",
+      "port": 5433,
+      "user": "app",
+      "database": "shop",
+      "sslMode": "verify-full",
+      "savePassword": true,
+      "showSystemDatabases": false,
+      "filePath": null,
+      "ssh": {
+        "enabled": true,
+        "host": "inner.corp",
+        "port": 2222,
+        "user": "deploy",
+        "auth": "key",
+        "keyFile": "/tmp/n010/id_ed25519",
+        "jumps": [
+          {
+            "host": "bastion.corp",
+            "port": null,
+            "user": "jump",
+            "auth": "password"
+          }
+        ],
+        "alias": "prod-db",
+        "keepaliveSecs": 30
+      },
+      "tls": {
+        "caFile": "/tmp/n010/ca.pem",
+        "certFile": "/tmp/n010/c.pem",
+        "keyFile": "/tmp/n010/k.pem"
+      },
+      "connectTimeoutSecs": 25,
+      "manualCommit": true
+    },
+    {
+      "id": "n010-my",
+      "name": "n010 报表库",
+      "kind": "mysql",
+      "color": "blue",
+      "environment": "test",
+      "host": "127.0.0.1",
+      "port": 3307,
+      "user": "report",
+      "database": "stats",
+      "sslMode": "disable",
+      "savePassword": true,
+      "showSystemDatabases": true,
+      "filePath": null,
+      "ssh": {
+        "enabled": false,
+        "host": "off.corp",
+        "port": null,
+        "user": "x",
+        "auth": "agent"
+      },
+      "manualCommit": false
+    },
+    {
+      "id": "n010-mo",
+      "name": "n010 Mongo",
+      "kind": "mongodb",
+      "color": "green",
+      "environment": "dev",
+      "host": null,
+      "port": null,
+      "user": null,
+      "database": null,
+      "sslMode": null,
+      "savePassword": true,
+      "showSystemDatabases": false,
+      "filePath": null,
+      "uri": "mongodb://reader@h1:27017,h2:27018/app?replicaSet=rs0",
+      "authSource": "admin"
+    },
+    {
+      "id": "n010-re",
+      "name": "n010 Redis",
+      "kind": "redis",
+      "color": null,
+      "environment": "dev",
+      "host": "cache",
+      "port": 6380,
+      "user": null,
+      "database": "3",
+      "sslMode": "require",
+      "savePassword": false,
+      "showSystemDatabases": false,
+      "filePath": null,
+      "keySeparator": "/"
+    },
+    {
+      "id": "n010-li",
+      "name": "n010 本地",
+      "kind": "sqlite",
+      "color": null,
+      "environment": "dev",
+      "host": null,
+      "port": null,
+      "user": null,
+      "database": null,
+      "sslMode": null,
+      "savePassword": false,
+      "showSystemDatabases": false,
+      "filePath": "/tmp/n010/n010.sqlite"
+    },
+    {
+      "id": "n010-no",
+      "name": "n010 没填的",
+      "kind": "postgres",
+      "color": null,
+      "environment": "dev",
+      "host": null,
+      "port": null,
+      "user": null,
+      "database": null,
+      "sslMode": null,
+      "savePassword": false,
+      "showSystemDatabases": false,
+      "filePath": null
+    }
+  ]
+}

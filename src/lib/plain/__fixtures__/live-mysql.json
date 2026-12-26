@@ -1,0 +1,124 @@
+{
+  "db": "mysql",
+  "scenarios": [
+    {
+      "scenario": "unique",
+      "expect": "unique",
+      "error": {
+        "kind": "query",
+        "message": "Duplicate entry 'a@example.com' for key 'n115_plain_p.email'",
+        "code": "1062 (23000)"
+      }
+    },
+    {
+      "scenario": "notNull",
+      "expect": "notNull",
+      "error": {
+        "kind": "query",
+        "message": "Column 'email' cannot be null",
+        "code": "1048 (23000)"
+      }
+    },
+    {
+      "scenario": "fkMissing",
+      "expect": "fkMissing",
+      "error": {
+        "kind": "query",
+        "message": "Cannot add or update a child row: a foreign key constraint fails (`dbclient`.`n115_plain_c`, CONSTRAINT `n115_plain_c_ibfk_1` FOREIGN KEY (`p_id`) REFERENCES `n115_plain_p` (`id`))",
+        "code": "1452 (23000)"
+      }
+    },
+    {
+      "scenario": "fkInUse",
+      "expect": "fkInUse",
+      "error": {
+        "kind": "query",
+        "message": "Cannot delete or update a parent row: a foreign key constraint fails (`dbclient`.`n115_plain_c`, CONSTRAINT `n115_plain_c_ibfk_1` FOREIGN KEY (`p_id`) REFERENCES `n115_plain_p` (`id`))",
+        "code": "1451 (23000)"
+      }
+    },
+    {
+      "scenario": "badValue",
+      "expect": "badValue",
+      "error": {
+        "kind": "query",
+        "message": "Incorrect integer value: 'abc' for column 'age' at row 1",
+        "code": "1366 (HY000)"
+      }
+    },
+    {
+      "scenario": "outOfRange",
+      "expect": "outOfRange",
+      "error": {
+        "kind": "query",
+        "message": "Out of range value for column 'small' at row 1",
+        "code": "1264 (22003)"
+      }
+    },
+    {
+      "scenario": "syntax",
+      "expect": "syntax",
+      "error": {
+        "kind": "query",
+        "message": "You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version for the right syntax to use near 'SELEC 1' at line 1",
+        "code": "1064 (42000)",
+        "position": 1
+      }
+    },
+    {
+      "scenario": "noTable",
+      "expect": "noTable",
+      "error": {
+        "kind": "query",
+        "message": "Table 'dbclient.n115_plain_nope' doesn't exist",
+        "code": "1146 (42S02)"
+      }
+    },
+    {
+      "scenario": "noColumn",
+      "expect": "noColumn",
+      "error": {
+        "kind": "query",
+        "message": "Unknown column 'nope' in 'field list'",
+        "code": "1054 (42S22)"
+      }
+    },
+    {
+      "scenario": "readOnlyTx",
+      "expect": "readOnlyTx",
+      "error": {
+        "kind": "query",
+        "message": "Cannot execute statement in a READ ONLY transaction.",
+        "code": "1792 (25006)"
+      }
+    },
+    {
+      "scenario": "lockTimeout",
+      "expect": "lockTimeout",
+      "error": {
+        "kind": "query",
+        "message": "Lock wait timeout exceeded; try restarting transaction",
+        "code": "1205 (HY000)"
+      }
+    },
+    {
+      "scenario": "deadlock",
+      "expect": "deadlock",
+      "error": {
+        "kind": "query",
+        "message": "Deadlock found when trying to get lock; try restarting transaction",
+        "code": "1213 (40001)"
+      }
+    },
+    {
+      "scenario": "permission",
+      "expect": "permission",
+      "error": {
+        "kind": "query",
+        "message": "SELECT command denied to user 'n115_plain_ro'@'192.168.97.1' for table 'n115_plain_p'",
+        "code": "1142 (42000)"
+      }
+    }
+  ],
+  "replies": []
+}

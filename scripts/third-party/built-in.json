@@ -1,0 +1,45 @@
+{
+  "comment": "What the Rust compiler and the linker put into the program, and what the Windows installer is made of: not packages of this repository, so the license texts are kept next to this file. Copied from the Rust toolchain (share/doc/rust/COPYRIGHT-library.html and licenses/), Homebrew's mingw-w64 (COPYING), makensis (COPYING) and the nsis_tauri_utils release Tauri's bundler downloads (LICENSE_MIT). Check them again when the toolchain, NSIS or Tauri's bundler changes.",
+  "items": [
+    {
+      "name": "Rust standard library",
+      "license": "Apache-2.0 OR MIT; parts Unicode-3.0, and Apache-2.0 WITH LLVM-exception",
+      "how": "compiled into the program by the Rust compiler; its own dependencies are listed in COPYRIGHT-library.html of the Rust toolchain",
+      "url": "https://github.com/rust-lang/rust",
+      "systems": ["macOS", "Windows"],
+      "files": ["rust-std-COPYRIGHT.txt", "Unicode-3.0.txt", "LLVM-exception.txt"]
+    },
+    {
+      "name": "mingw-w64 runtime",
+      "license": "ZPL-2.1, parts in the public domain",
+      "how": "start-up code and C runtime functions linked into the Windows program",
+      "url": "https://www.mingw-w64.org",
+      "systems": ["Windows"],
+      "files": ["mingw-w64-COPYING.txt"]
+    },
+    {
+      "name": "libgcc (GCC runtime library)",
+      "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
+      "how": "parts linked into the Windows program. The GCC Runtime Library Exception lets them be part of a program under any license; the GPL's own text is in LICENSE",
+      "url": "https://gcc.gnu.org",
+      "systems": ["Windows"],
+      "files": ["GCC-exception-3.1.txt"]
+    },
+    {
+      "name": "NSIS",
+      "license": "Zlib; the bzip2 module bzip2-1.0.6; the LZMA module CPL-1.0",
+      "how": "the Windows installer and uninstaller are NSIS programs: its code and compression module are in them",
+      "url": "https://nsis.sourceforge.io",
+      "systems": ["Windows"],
+      "files": ["NSIS-COPYING.txt"]
+    },
+    {
+      "name": "nsis_tauri_utils",
+      "license": "MIT OR Apache-2.0",
+      "how": "an NSIS plugin of Tauri's, in the Windows installer and uninstaller",
+      "url": "https://github.com/tauri-apps/nsis-tauri-utils",
+      "systems": ["Windows"],
+      "files": ["nsis_tauri_utils-LICENSE_MIT.txt"]
+    }
+  ]
+}

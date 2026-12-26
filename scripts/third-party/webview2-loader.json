@@ -1,0 +1,11 @@
+{
+  "comment": "WebView2Loader.dll goes into the Windows installer from the webview2-com-sys crate, which doesn't include Microsoft's license for it. The file is the same as in the Microsoft.Web.WebView2 package on nuget.org (same SHA-256), whose LICENSE.txt and NOTICE.txt are kept next to this file. When webview2-com-sys brings another dll, scripts/third-party-notices.mjs stops: check that package's version and license again, then change this file.",
+  "name": "WebView2Loader.dll (Microsoft WebView2 SDK)",
+  "version": "1.0.3800.47",
+  "url": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47",
+  "crate": "webview2-com-sys",
+  "dll": "x64/WebView2Loader.dll",
+  "sha256": "86545b66cdb0603bc26b626fb9ad610cb6e71f28d468f5ea66df23b03dda96d5",
+  "license": "Microsoft (BSD-style)",
+  "files": ["webview2-sdk-LICENSE.txt", "webview2-sdk-NOTICE.txt"]
+}

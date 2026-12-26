@@ -1,0 +1,524 @@
+{
+  "kind": "mysql",
+  "sqlMode": "ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION",
+  "tables": [
+    {
+      "schema": null,
+      "name": "customers",
+      "rows": 2000,
+      "primaryKey": [
+        "id"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "bigint",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "name",
+          "dataType": "varchar(100)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "email",
+          "dataType": "varchar(255)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "city",
+          "dataType": "varchar(50)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "is_vip",
+          "dataType": "tinyint(1)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "balance",
+          "dataType": "decimal(12,2)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "created_at",
+          "dataType": "datetime",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "note",
+          "dataType": "text",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "order_items",
+      "rows": 13241,
+      "primaryKey": [
+        "order_id",
+        "product_id"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "order_id",
+          "dataType": "bigint",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "product_id",
+          "dataType": "int",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "quantity",
+          "dataType": "int",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "unit_price",
+          "dataType": "decimal(10,2)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "orders",
+      "rows": 5080,
+      "primaryKey": [
+        "id"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "bigint",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "customer_id",
+          "dataType": "bigint",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "status",
+          "dataType": "enum('pending','paid','shipped','cancelled')",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ordered_at",
+          "dataType": "datetime(3)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "shipped_at",
+          "dataType": "timestamp",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "total",
+          "dataType": "decimal(12,2)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tracking_no",
+          "dataType": "bigint unsigned",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "meta",
+          "dataType": "json",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "products",
+      "rows": 300,
+      "primaryKey": [
+        "id"
+      ],
+      "uniques": [
+        [
+          "sku"
+        ]
+      ],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "sku",
+          "dataType": "char(9)",
+          "nullable": false,
+          "pk": false,
+          "unique": true
+        },
+        {
+          "name": "name",
+          "dataType": "varchar(100)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "category",
+          "dataType": "enum('Books','Electronics','Garden','Kitchen','Toys','Office')",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "flags",
+          "dataType": "set('new','sale','featured')",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "price",
+          "dataType": "decimal(10,2)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "stock",
+          "dataType": "int unsigned",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "weight_kg",
+          "dataType": "double",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "thumbnail",
+          "dataType": "blob",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "attributes",
+          "dataType": "json",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "released_on",
+          "dataType": "date",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    },
+    {
+      "schema": null,
+      "name": "type_samples",
+      "rows": 4,
+      "primaryKey": [
+        "id"
+      ],
+      "uniques": [],
+      "columns": [
+        {
+          "name": "id",
+          "dataType": "int",
+          "nullable": false,
+          "pk": true,
+          "unique": false
+        },
+        {
+          "name": "label",
+          "dataType": "varchar(20)",
+          "nullable": false,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "tiny_v",
+          "dataType": "tinyint",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "small_v",
+          "dataType": "smallint",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "medium_v",
+          "dataType": "mediumint",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "int_v",
+          "dataType": "int",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "big_v",
+          "dataType": "bigint",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "ubig_v",
+          "dataType": "bigint unsigned",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "decimal_v",
+          "dataType": "decimal(40,10)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "float_v",
+          "dataType": "float",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "double_v",
+          "dataType": "double",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "bool_v",
+          "dataType": "tinyint(1)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "bit1_v",
+          "dataType": "bit(1)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "bit8_v",
+          "dataType": "bit(8)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "year_v",
+          "dataType": "year",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "date_v",
+          "dataType": "date",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "time_v",
+          "dataType": "time(3)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "datetime_v",
+          "dataType": "datetime(6)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "timestamp_v",
+          "dataType": "timestamp(6)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "char_v",
+          "dataType": "char(10)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "varchar_v",
+          "dataType": "varchar(100)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "text_v",
+          "dataType": "text",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "binary_v",
+          "dataType": "binary(16)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "varbinary_v",
+          "dataType": "varbinary(64)",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "blob_v",
+          "dataType": "mediumblob",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "json_v",
+          "dataType": "json",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "enum_v",
+          "dataType": "enum('small','medium','large')",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "set_v",
+          "dataType": "set('read','write','admin')",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        },
+        {
+          "name": "point_v",
+          "dataType": "point",
+          "nullable": true,
+          "pk": false,
+          "unique": false
+        }
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "order_items",
+      "fromColumns": [
+        "order_id"
+      ],
+      "to": "orders",
+      "toColumns": [
+        "id"
+      ],
+      "isVirtual": false,
+      "note": ""
+    },
+    {
+      "from": "order_items",
+      "fromColumns": [
+        "product_id"
+      ],
+      "to": "products",
+      "toColumns": [
+        "id"
+      ],
+      "isVirtual": false,
+      "note": ""
+    },
+    {
+      "from": "orders",
+      "fromColumns": [
+        "customer_id"
+      ],
+      "to": "customers",
+      "toColumns": [
+        "id"
+      ],
+      "isVirtual": false,
+      "note": ""
+    }
+  ]
+}

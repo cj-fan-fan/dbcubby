@@ -1,0 +1,125 @@
+{
+  "db": "sqlite",
+  "scenarios": [
+    {
+      "scenario": "unique",
+      "expect": "unique",
+      "error": {
+        "kind": "query",
+        "message": "UNIQUE constraint failed: n115_plain_p.email",
+        "code": "SQLITE_CONSTRAINT",
+        "data": {
+          "sqliteExtended": 2067
+        }
+      }
+    },
+    {
+      "scenario": "primaryKey",
+      "expect": "unique",
+      "error": {
+        "kind": "query",
+        "message": "UNIQUE constraint failed: n115_plain_p.id",
+        "code": "SQLITE_CONSTRAINT",
+        "data": {
+          "sqliteExtended": 1555
+        }
+      }
+    },
+    {
+      "scenario": "notNull",
+      "expect": "notNull",
+      "error": {
+        "kind": "query",
+        "message": "NOT NULL constraint failed: n115_plain_p.email",
+        "code": "SQLITE_CONSTRAINT",
+        "data": {
+          "sqliteExtended": 1299
+        }
+      }
+    },
+    {
+      "scenario": "check",
+      "expect": "check",
+      "error": {
+        "kind": "query",
+        "message": "CHECK constraint failed: age >= 0",
+        "code": "SQLITE_CONSTRAINT",
+        "data": {
+          "sqliteExtended": 275
+        }
+      }
+    },
+    {
+      "scenario": "fkMissing",
+      "expect": "foreignKey",
+      "error": {
+        "kind": "query",
+        "message": "FOREIGN KEY constraint failed",
+        "code": "SQLITE_CONSTRAINT",
+        "data": {
+          "sqliteExtended": 787
+        }
+      }
+    },
+    {
+      "scenario": "fkInUse",
+      "expect": "foreignKey",
+      "error": {
+        "kind": "query",
+        "message": "FOREIGN KEY constraint failed",
+        "code": "SQLITE_CONSTRAINT",
+        "data": {
+          "sqliteExtended": 787
+        }
+      }
+    },
+    {
+      "scenario": "badValue",
+      "expect": "badValue",
+      "error": {
+        "kind": "query",
+        "message": "cannot store TEXT value in INTEGER column n115_plain_s.n",
+        "code": "SQLITE_CONSTRAINT",
+        "data": {
+          "sqliteExtended": 3091
+        }
+      }
+    },
+    {
+      "scenario": "noTable",
+      "expect": "noTable",
+      "error": {
+        "kind": "query",
+        "message": "no such table: n115_plain_nope",
+        "data": {
+          "sqliteExtended": 1
+        }
+      }
+    },
+    {
+      "scenario": "noColumn",
+      "expect": "noColumn",
+      "error": {
+        "kind": "query",
+        "message": "no such column: nope",
+        "position": 8,
+        "data": {
+          "sqliteExtended": 1
+        }
+      }
+    },
+    {
+      "scenario": "syntax",
+      "expect": "syntax",
+      "error": {
+        "kind": "query",
+        "message": "near \"SELEC\": syntax error",
+        "position": 1,
+        "data": {
+          "sqliteExtended": 1
+        }
+      }
+    }
+  ],
+  "replies": []
+}

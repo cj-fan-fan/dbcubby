@@ -1,0 +1,199 @@
+[package]
+name = "db-client"
+version = "2.0.0"
+description = "A lightweight, fast desktop database client"
+# TRADEMARKS.md: the GPL gives no rights to the name and the bear as trademarks (section 7(e)).
+# LICENSE-WEBVIEW2.md: an additional permission under section 7 for WebView2Loader, which the
+# Windows installer carries.
+license = "GPL-3.0-only"
+edition = "2021"
+rust-version = "1.100"
+publish = false
+
+[lib]
+# `_lib` suffix avoids a name clash with the bin target (Tauri convention).
+name = "db_client_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+# A test version of the app that updates itself from a server on this computer, with keys of the
+# test's own (`build.rs`, `src/update/config.rs`). Never for a build that is given to anybody:
+# `release.sh`, `windows-package.sh` and the signing tool refuse one.
+update-test = []
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+# build.rs reads the version from tauri.conf.json (and TAURI_CONFIG); already a dependency below.
+serde_json = "1"
+# build.rs compresses the license texts that go into the program (开源组件).
+flate2 = "1"
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+# Plain text only: no image decoders (1.12.0; was tauri-plugin-clipboard-manager).
+arboard = { version = "3.7", default-features = false }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+thiserror = "2"
+async-trait = "0.1"
+uuid = { version = "1", features = ["v4"] }
+tokio = { version = "1", features = ["sync", "rt", "macros", "time", "net", "io-util", "io-std", "rt-multi-thread", "process"] }
+futures-util = { version = "0.3", default-features = false, features = ["std", "sink"] }
+
+# SQLite: bundled so the app does not depend on the system library version.
+rusqlite = { version = "0.43", features = ["bundled", "column_decltype", "column_metadata", "hooks", "backup", "functions"] }
+
+# PostgreSQL. TLS is rustls (`tls.rs`), shared by every driver.
+tokio-postgres = { version = "0.7", default-features = false, features = ["runtime"] }
+# Buffer type of tokio-postgres' `ToSql` (text-format parameters for table editing).
+bytes = "1"
+
+# TLS for all drivers: rustls + ring (MongoDB's driver only supports rustls, so this is the one
+# TLS stack in the app). Mozilla roots when no CA file is chosen; PEM / encrypted PKCS#8 keys.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+webpki-roots = "1"
+pkcs8 = { version = "0.11", features = ["encryption", "pem", "std"] }
+
+# SSH tunnels: pure Rust (no `ssh` binary). ring for the AEAD ciphers; RSA (rsa-sha2-256/512),
+# ECDSA and Ed25519 keys; encrypted keys (OpenSSH, PKCS#8, legacy PEM). No post-quantum KEX,
+# no compression.
+russh = { version = "0.66", default-features = false, features = [
+    "ring", "cipher-aes-ctr", "cipher-aes-gcm", "kex-dh", "kex-ecdh",
+    "key-ecdsa", "key-rsa", "key-encryption", "hash-sha1",
+] }
+# Hashed `~/.ssh/known_hosts` entries (`|1|salt|hash`, HMAC-SHA1); same versions as russh.
+hmac = "0.13"
+sha1 = "0.11"
+data-encoding = "2"
+
+# MySQL: rustls (ring) like the other drivers; zlib from macOS.
+mysql_async = { version = "0.37", default-features = false, features = ["minimal", "rustls-tls", "ring", "tls12"] }
+
+# MongoDB: the official driver with only what the app uses. TLS is rustls + ring (the driver
+# has no native-tls option); the DNS resolver is only for `mongodb+srv://` seed lists. No
+# compression (snappy / zlib / zstd), no AWS / Kerberos / OIDC auth, no in-use encryption.
+# `cert-key-password`: encrypted client keys (PKCS#8), same pkcs8 crate as above.
+mongodb = { version = "3", default-features = false, features = ["compat-3-0-0", "rustls-tls", "dns-resolver", "cert-key-password"] }
+
+# Redis: async on tokio. TLS is done by the app (`tls.rs`) on the stream handed to the client,
+# so the certificate name can differ from the address (SSH tunnels).
+# No default features: they only add typed helpers (streams, geo, ACL, scripts, big numbers);
+# the app sends raw commands.
+redis = { version = "1", default-features = false, features = ["tokio-comp"] }
+
+# Import / export.
+encoding_rs = "0.8"
+calamine = { version = "0.40", default-features = false }
+rust_xlsxwriter = { version = "0.105", default-features = false, features = ["constant_memory"] }
+
+# Connection export files (.dbconn, `store/connfile.rs`): Argon2id derives the key from the
+# export passphrase, AES-256-GCM encrypts and authenticates the whole file. Both RustCrypto
+# crates are already in the tree (ssh-key uses argon2, pkcs5 uses aes-gcm), so they add
+# almost nothing; `zeroize` wipes the passphrase, the derived key and the plaintext.
+argon2 = { version = "0.6", default-features = false, features = ["alloc", "zeroize"] }
+aes-gcm = { version = "0.11", default-features = false, features = ["aes", "alloc", "zeroize"] }
+getrandom = "0.3"
+
+# Users and privileges (1.5.0): a PostgreSQL password goes out as a SCRAM-SHA-256 verifier and a
+# Redis one as `#<sha256>`, so the clear text never reaches the server. Both crates are already
+# in the tree (tokio-postgres, the RustCrypto stack).
+postgres-protocol = "0.6"
+sha2 = "0.11"
+zeroize = "1"
+
+# Scheduled tasks (1.6.0): `.gz` output and the local time zone / free disk space through the
+# C library. Both crates are already in the tree (mysql_async and zip use flate2; libc is
+# everywhere), with the same features, so they add only the code the scheduler calls.
+# Two spellings of `é` are one file name (`platform/names.rs`); in the tree through
+# postgres-protocol.
+unicode-normalization = "0.1"
+flate2 = { version = "1", default-features = false, features = ["zlib"] }
+libc = "0.2"
+
+# AI agents (1.7.0): the MCP server behind `db-client --mcp`. Only the server side and its
+# byte-stream transport (the app serves MCP over a Unix socket; `--mcp` pipes stdio to it). No
+# macros, no HTTP transports, no chrono / base64.
+rmcp = { version = "3.13", default-features = false, features = ["server"] }
+# rmcp and hickory log through `tracing`; the app installs no subscriber, so release builds
+# compile those calls out.
+tracing = { version = "0.1", features = ["release_max_level_off"] }
+# Updates (1.18.0, `update/verify.rs`): checks minisign signatures; no dependencies of its own.
+minisign-verify = "0.3.2"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# macOS keychain for passwords.
+security-framework = "3"
+# Adding `applicationShouldTerminate:` to the app delegate (`macos.rs`); same version as tao's.
+objc2 = "0.6"
+# Blocks for notifications (UNUserNotificationCenter) and the wake / clock change observers
+# (`macos.rs`); same version as objc2-foundation's.
+block2 = "0.6"
+
+# Windows (`platform/windows`). All three are in the tree already (tokio, tauri, wry): only the
+# API bindings used here are added, and nothing on macOS.
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Networking_WinHttp",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    "Win32_Security_Credentials",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    "Win32_System_IO",
+    "Win32_System_Power",
+    "Win32_System_Registry",
+    "Win32_System_Shutdown",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+] }
+windows = { version = "0.62", features = ["Data_Xml_Dom", "UI_Notifications"] }
+webview2-com = "0.39"
+# The icon in the notification area: the way back to a window that was closed while scheduled
+# tasks are on (macOS has the Dock).
+tauri = { version = "2", features = ["tray-icon"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+# Integration tests drive `db-client --mcp` as a real MCP client would.
+rmcp = { version = "3.13", default-features = false, features = ["client", "transport-child-process"] }
+# Signs what the tests of `update/` check, with keys made in the test.
+minisign = "0.11.0"
+
+# Argon2 with the export's real parameters (64 MiB, 3 passes) takes seconds unoptimized; the
+# development build compiles these few crates optimized so exporting in `tauri dev` stays quick.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3
+[profile.dev.package.aes]
+opt-level = 3
+[profile.dev.package.aes-gcm]
+opt-level = 3
+[profile.dev.package.ghash]
+opt-level = 3
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true
+
+# `cargo build --profile relperf --features tauri/custom-protocol` (after `npm run build`):
+# release optimizations, but debug assertions on, so it uses the development build's data
+# directory and password file, never the keychain or the release app's saved connections.
+# For measuring with temporary test connections (docs/performance.md).
+[profile.relperf]
+inherits = "release"
+debug-assertions = true

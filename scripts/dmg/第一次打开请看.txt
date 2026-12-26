@@ -1,0 +1,22 @@
+DBCubby 第一次打开
+
+1. 把 DBCubby 拖到旁边的 Applications（应用程序）文件夹，再从“应用程序”里打开它。
+
+   以前装的是 DB Client？DBCubby 就是它，改了名字。请先退出旧的 DB Client，
+   再打开 DBCubby；连接和密码都还在。旧的用不到了，自己拖到废纸篓就行。
+
+2. 如果提示“Apple 无法验证‘DBCubby’是否包含……恶意软件”或“无法验证开发者”：
+   这是因为应用没有经过 Apple 公证，不是文件坏了。
+   - 点“完成”，不要点“移到废纸篓”。
+   - 打开 系统设置 › 隐私与安全性，往下翻到“安全性”，点“仍要打开”，
+     输入登录密码，再点“仍要打开”。只需要做这一次。
+   - 或者在“终端”里执行下面这一行，再打开应用：
+     xattr -dr com.apple.quarantine "/Applications/DBCubby.app"
+
+3. 保存过密码后，以及每次更新 DBCubby 后，第一次用到密码时会问：
+   “DBCubby 想要使用你储存在钥匙串的‘dev.dbclient.desktop’中的机密信息”
+   输入 Mac 的登录密码，点“始终允许”。所有连接的密码存在同一项里，
+   所以每个版本只问这一次。
+
+新版本、更新说明和常见问题：
+https://github.com/cj-fan-fan/dbcubby

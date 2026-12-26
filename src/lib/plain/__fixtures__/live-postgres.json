@@ -1,0 +1,159 @@
+{
+  "db": "postgres",
+  "scenarios": [
+    {
+      "scenario": "unique",
+      "expect": "unique",
+      "error": {
+        "kind": "query",
+        "message": "duplicate key value violates unique constraint \"n115_plain_p_email_key\"",
+        "detail": "Key (email)=(a@example.com) already exists.",
+        "code": "23505"
+      }
+    },
+    {
+      "scenario": "notNull",
+      "expect": "notNull",
+      "error": {
+        "kind": "query",
+        "message": "null value in column \"email\" of relation \"n115_plain_p\" violates not-null constraint",
+        "detail": "Failing row contains (4, null, null, null).",
+        "code": "23502"
+      }
+    },
+    {
+      "scenario": "check",
+      "expect": "check",
+      "error": {
+        "kind": "query",
+        "message": "new row for relation \"n115_plain_p\" violates check constraint \"n115_plain_p_age_check\"",
+        "detail": "Failing row contains (5, c@example.com, -1, null).",
+        "code": "23514"
+      }
+    },
+    {
+      "scenario": "fkMissing",
+      "expect": "foreignKey",
+      "error": {
+        "kind": "query",
+        "message": "insert or update on table \"n115_plain_c\" violates foreign key constraint \"n115_plain_c_p_id_fkey\"",
+        "detail": "Key (p_id)=(999) is not present in table \"n115_plain_p\".",
+        "code": "23503"
+      }
+    },
+    {
+      "scenario": "fkInUse",
+      "expect": "foreignKey",
+      "error": {
+        "kind": "query",
+        "message": "update or delete on table \"n115_plain_p\" violates foreign key constraint \"n115_plain_c_p_id_fkey\" on table \"n115_plain_c\"",
+        "detail": "Key (id)=(1) is still referenced from table \"n115_plain_c\".",
+        "code": "23503"
+      }
+    },
+    {
+      "scenario": "badValue",
+      "expect": "badValue",
+      "error": {
+        "kind": "query",
+        "message": "invalid input syntax for type integer: \"abc\"",
+        "code": "22P02",
+        "position": 8
+      }
+    },
+    {
+      "scenario": "outOfRange",
+      "expect": "outOfRange",
+      "error": {
+        "kind": "query",
+        "message": "smallint out of range",
+        "code": "22003"
+      }
+    },
+    {
+      "scenario": "syntax",
+      "expect": "syntax",
+      "error": {
+        "kind": "query",
+        "message": "syntax error at or near \"SELEC\"",
+        "code": "42601",
+        "position": 1
+      }
+    },
+    {
+      "scenario": "noTable",
+      "expect": "noTable",
+      "error": {
+        "kind": "query",
+        "message": "relation \"n115_plain_nope\" does not exist",
+        "code": "42P01",
+        "position": 15
+      }
+    },
+    {
+      "scenario": "noColumn",
+      "expect": "noColumn",
+      "error": {
+        "kind": "query",
+        "message": "column \"nope\" does not exist",
+        "code": "42703",
+        "position": 8
+      }
+    },
+    {
+      "scenario": "readOnlyTx",
+      "expect": "readOnlyTx",
+      "error": {
+        "kind": "query",
+        "message": "cannot execute UPDATE in a read-only transaction",
+        "code": "25006"
+      }
+    },
+    {
+      "scenario": "timeout",
+      "expect": "timeout",
+      "error": {
+        "kind": "query",
+        "message": "canceling statement due to statement timeout",
+        "code": "57014"
+      }
+    },
+    {
+      "scenario": "permission",
+      "expect": "permission",
+      "error": {
+        "kind": "query",
+        "message": "permission denied for schema public",
+        "code": "42501",
+        "position": 54
+      }
+    },
+    {
+      "scenario": "lockTimeout",
+      "expect": "lockTimeout",
+      "error": {
+        "kind": "query",
+        "message": "canceling statement due to lock timeout",
+        "code": "55P03",
+        "data": {
+          "context": "while updating tuple (0,1) in relation \"n115_plain_p\""
+        }
+      }
+    },
+    {
+      "scenario": "deadlock",
+      "expect": "deadlock",
+      "error": {
+        "kind": "query",
+        "message": "deadlock detected",
+        "detail": "Process 385 waits for ShareLock on transaction 2867076; blocked by process 386.\nProcess 386 waits for ShareLock on transaction 2867075; blocked by process 385.",
+        "hint": "See server log for query details.",
+        "code": "40P01",
+        "data": {
+          "context": "while updating tuple (0,2) in relation \"n115_plain_p\""
+        }
+      }
+    }
+  ],
+  "replies": []
+}

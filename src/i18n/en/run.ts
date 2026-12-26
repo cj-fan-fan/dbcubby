@@ -1,0 +1,32 @@
+import type zh from "../zh/run";
+import type { Strings } from "../types";
+
+export default {
+  fillParameters: "Fill In Parameters",
+  parametersValuesSentBoundParameters: "{namesCount, plural, one {# parameter} other {# parameters}}. Values are sent as bound parameters, never written into the SQL; next time on this connection they’re filled in again.",
+  type: "Type of {name}",
+  tabMoveRunEscCancel: "Tab to move · ⌘↩ to run · Esc to cancel",
+  database: "database",
+  table: "table",
+  aboutRows: " (about {n, plural, one {# row} other {# rows}})",
+  statement: "Statement {index}: ",
+  dangerousStatement: "Dangerous Statement",
+  typoTitle: "A Typo?",
+  typoMessage: "{word} at the start isn't an SQL keyword. Is it a typo? Nothing has run yet. Fix it and run again; if it's right, click Run Anyway — the confirmations and backup still follow as usual.",
+  typoNotHere: "{db} has no {word} statement (other databases do). Nothing has run yet. Fix it and run again; if it's right, click Run Anyway — the confirmations and backup still follow as usual.",
+  runAnyway: "Run Anyway",
+  statementBelowChangesWholeTable: "The statement below changes a whole table or drops an object, and can’t be undone. Run it?",
+  statementsBelowChangeWholeTables: "The {dangersCount, plural, one {# statement} other {# statements}} below change whole tables or drop objects, and can’t be undone. Run them all?",
+  statementBelowBackedUp: "The statement below changes a whole table or drops an object. Run it?",
+  statementsBelowBackedUp: "The {dangersCount, plural, one {# statement} other {# statements}} below change whole tables or drop objects. Run them all?",
+  dangerousOperation: "Dangerous Operation",
+  notNumber: "Not a number",
+  onlyTrueFalse: "Can only be true or false",
+  format: "Format: 2026-12-11 or 2026-12-11 10:30:00",
+  noWHEREConditionSoWhole: "No WHERE condition, so the whole table changes",
+  whereConditionAlwaysTrueSo: "The WHERE condition is always true ({condition}), so the whole table changes",
+  deletesAllDataTable: "Deletes all data in the table",
+  dropsTableAllData: "Drops the table and all its data",
+  dropsWholeDatabase: "Drops the whole database",
+  dropsWholeSchemaAllObjects: "Drops the whole schema and all objects in it",
+} satisfies Strings<typeof zh>;

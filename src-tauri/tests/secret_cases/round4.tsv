@@ -1,0 +1,567 @@
+# DBCubby 1.17.0 password rules: a table of 551 texts written to find what the rules miss, kept as a
+# fixed test: tests/loose_secrets.rs,
+# table_of_551_texts (read by secret_cases::table).
+# Sets: forms3 (forms people write, tag 常见 / 少见 / 数据 / 边界), forms3-ordinary (100 ordinary
+#   statements), gaps (by rule class), round4 (earlier misses and false positives, kept as regressions).
+# @Z@ and @A@ stand for made-up passwords the test builds when it runs (secret_cases::table_pw); no
+#   password is written here. In gaps @Z@ alone is the password; elsewhere @Z@ and the letters after it.
+#   Numbers like 1234 are the password as written.
+# Text: \n is a line break, \t a tab, \\ a backslash.
+# kind: the connection the text was typed in (the answer is the same for every kind).
+# expected: secret = must not be kept or sent; ordinary = kept as typed.
+# at_earlier1 / at_earlier2: what two earlier builds said there, 1 = taken for a password (a name means the same build in round4.tsv and round5.tsv).
+# status: ok = the answer is `expected`; limit = a password the rules miss, known (the
+#   changelog's known limits); known-fp = an ordinary text taken for a password, known (its known false
+#   positives). A change of either is a failure too: then this table is brought up to date.
+set	id	kind	class	expected	at_earlier1	at_earlier2	status	text
+forms3	cs.jdbc-mysql	mysql	常见	secret	1	1	ok	jdbc:mysql://db:3306/shop?user=root&password=@Z@Xk
+forms3	cs.jdbc-pg	postgres	常见	secret	1	1	ok	jdbc:postgresql://db:5432/app?user=app&password=@Z@Xk&ssl=true
+forms3	cs.ado-password	mysql	常见	secret	1	1	ok	Server=db;Database=shop;User Id=sa;Password=@Z@Xk;
+forms3	cs.ado-pwd	mysql	常见	secret	1	1	ok	Data Source=db;Initial Catalog=shop;User ID=sa;Pwd=@Z@Xk
+forms3	cs.odbc-braces	mysql	常见	secret	0	1	ok	DRIVER={MySQL ODBC 8.0 Driver};SERVER=db;UID=root;PWD={@Z@Xk};
+forms3	cs.libpq-kv	postgres	常见	secret	1	1	ok	host=db port=5432 dbname=app user=app password=@Z@Xk sslmode=require
+forms3	cs.go-dsn	mysql	常见	secret	0	1	ok	root:@Z@Xk@tcp(127.0.0.1:3306)/shop?parseTime=true
+forms3	cs.go-sql-open	mysql	常见	secret	0	1	ok	db, err := sql.Open("mysql", "root:@Z@Xk@tcp(db:3306)/shop")
+forms3	cs.sqlalchemy	postgres	常见	secret	1	1	ok	postgresql+psycopg2://app:@Z@Xk@db:5432/app
+forms3	cs.mongo-srv	mongodb	常见	secret	1	1	ok	mongodb+srv://app:@Z@Xk@cluster0.ab1cd.mongodb.net/?retryWrites=true
+forms3	cs.redis-url	redis	常见	secret	1	1	ok	redis://:@Z@Xk@cache:6379/0
+forms3	cs.rediss-url	redis	常见	secret	1	1	ok	rediss://default:@Z@Xk@cache.example.com:6380
+forms3	cs.psycopg2	postgres	常见	secret	1	1	ok	conn = psycopg2.connect(host="db", dbname="app", user="app", password="@Z@Xk")
+forms3	cs.pymysql-passwd	mysql	常见	secret	1	1	ok	pymysql.connect(host='db', user='root', passwd='@Z@Xk', db='shop')
+forms3	cs.mysql-connector	mysql	常见	secret	1	1	ok	mysql.connector.connect(user='root', password='@Z@Xk', host='db')
+forms3	cs.node-pool	postgres	常见	secret	1	1	ok	new Pool({ host: 'db', user: 'app', password: '@Z@Xk', database: 'app' })
+forms3	cs.php-pdo-positional	mysql	少见	secret	0	0	limit	$pdo = new PDO('mysql:host=db;dbname=shop', 'root', '@Z@Xk');
+forms3	cs.mysqli-positional	mysql	少见	secret	0	0	limit	$db = mysqli_connect('db', 'root', '@Z@Xk', 'shop');
+forms3	cs.jdbc-positional	mysql	少见	secret	0	0	limit	DriverManager.getConnection("jdbc:mysql://db/shop", "root", "@Z@Xk");
+forms3	cs.sequelize-positional	postgres	少见	secret	0	0	limit	new Sequelize('app', 'app', '@Z@Xk', { host: 'db', dialect: 'postgres' })
+forms3	cs.create-engine	postgres	常见	secret	1	1	ok	engine = create_engine("postgresql://app:@Z@Xk@db/app")
+forms3	cs.hibernate-xml	mysql	常见	secret	0	1	ok	<property name="hibernate.connection.password">@Z@Xk</property>
+forms3	cs.spring-xml-name-value	mysql	常见	secret	1	1	ok	<property name="password" value="@Z@Xk"/>
+forms3	cs.dotnet-appsettings-key	mysql	常见	secret	1	1	ok	<add key="DbPassword" value="@Z@Xk" />
+forms3	cs.tomcat-resource	mysql	常见	secret	1	1	ok	<Resource name="jdbc/shop" auth="Container" username="root" password="@Z@Xk" url="jdbc:mysql://db/shop"/>
+forms3	cs.efcore	mysql	常见	secret	1	1	ok	optionsBuilder.UseSqlServer("Server=db;Database=shop;User Id=sa;Password=@Z@Xk;");
+forms3	cs.appsettings-json	mysql	常见	secret	1	1	ok	{"ConnectionStrings": {"Default": "Server=db;Database=shop;User Id=sa;Password=@Z@Xk;"}}
+forms3	env.db-password	postgres	常见	secret	1	1	ok	DB_PASSWORD=@Z@Xk
+forms3	env.database-url	postgres	常见	secret	1	1	ok	DATABASE_URL=postgres://app:@Z@Xk@db:5432/app
+forms3	env.mysql-root	mysql	常见	secret	1	1	ok	MYSQL_ROOT_PASSWORD=@Z@Xk
+forms3	env.postgres-password	postgres	常见	secret	1	1	ok	POSTGRES_PASSWORD=@Z@Xk
+forms3	env.redis-password	redis	常见	secret	1	1	ok	REDIS_PASSWORD=@Z@Xk
+forms3	env.aws-secret	postgres	常见	secret	1	1	ok	AWS_SECRET_ACCESS_KEY=@Z@XkL0ngS3cr3tValue1234567890abcdEFGH
+forms3	env.stripe	postgres	常见	secret	1	1	ok	STRIPE_SECRET_KEY=sk_live_@Z@Xk51abcDEF
+forms3	env.jwt-secret	postgres	常见	secret	1	1	ok	JWT_SECRET=@Z@Xk-long-random
+forms3	env.openai	postgres	常见	secret	1	1	ok	OPENAI_API_KEY=sk-proj-@Z@XkAbCdEf123
+forms3	env.github-token	postgres	常见	secret	1	1	ok	GITHUB_TOKEN=ghp_@Z@XkAbCdEf0123456789
+forms3	env.db-pass	postgres	常见	secret	1	1	ok	DB_PASS=@Z@Xk
+forms3	env.mongo-root	mongodb	常见	secret	1	1	ok	MONGO_INITDB_ROOT_PASSWORD=@Z@Xk
+forms3	env.laravel-app-key	postgres	边界	secret	0	1	ok	APP_KEY=base64:@Z@XkAbCdEfGhIjKlMnOpQrStUvWxYz0123456789=
+forms3	env.secret-key-base	postgres	常见	secret	0	1	ok	SECRET_KEY_BASE=@Z@Xk0123abcdef
+forms3	env.block	postgres	常见	secret	1	1	ok	DB_HOST=db\nDB_PORT=5432\nDB_USERNAME=app\nDB_PASSWORD=@Z@Xk\nDB_DATABASE=app
+forms3	env.compose	postgres	常见	secret	1	1	ok	    environment:\n      - POSTGRES_PASSWORD=@Z@Xk
+forms3	env.export-pgpassword	postgres	常见	secret	1	1	ok	export PGPASSWORD=@Z@Xk
+forms3	env.cmd-set	postgres	常见	secret	1	1	ok	set PGPASSWORD=@Z@Xk
+forms3	env.powershell	postgres	常见	secret	1	1	ok	$env:PGPASSWORD = '@Z@Xk'
+forms3	env.docker-run	mysql	常见	secret	1	1	ok	docker run -e MYSQL_ROOT_PASSWORD=@Z@Xk -p 3306:3306 mysql:8
+forms3	env.kubectl	postgres	常见	secret	1	1	ok	kubectl create secret generic db --from-literal=password=@Z@Xk
+forms3	env.sentry-dsn	postgres	少见	secret	0	0	limit	SENTRY_DSN=https://@Z@Xk0123@o1.ingest.sentry.io/42
+forms3	cfg.spring-yaml	mysql	常见	secret	1	1	ok	spring:\n  datasource:\n    url: jdbc:mysql://db/shop\n    username: root\n    password: @Z@Xk
+forms3	cfg.spring-properties	mysql	常见	secret	1	1	ok	spring.datasource.password=@Z@Xk
+forms3	cfg.rails-yml	postgres	常见	secret	1	1	ok	production:\n  adapter: postgresql\n  username: app\n  password: @Z@Xk
+forms3	cfg.django	postgres	常见	secret	1	1	ok	DATABASES = {'default': {'ENGINE': 'django.db.backends.postgresql', 'USER': 'app', 'PASSWORD': '@Z@Xk', 'HOST': 'db'}}
+forms3	cfg.laravel-arrow	mysql	常见	secret	1	1	ok	'password' => env('DB_PASSWORD', '@Z@Xk'),
+forms3	cfg.typeorm	postgres	常见	secret	1	1	ok	{ type: 'postgres', host: 'db', username: 'app', password: '@Z@Xk', database: 'app' }
+forms3	cfg.prisma-env	mysql	常见	secret	1	1	ok	DATABASE_URL="mysql://root:@Z@Xk@db:3306/shop"
+forms3	cfg.knex	postgres	常见	secret	1	1	ok	connection: { host: 'db', user: 'app', password: '@Z@Xk', database: 'app' }
+forms3	cfg.go-struct	mysql	常见	secret	1	1	ok	cfg := mysql.Config{User: "root", Passwd: "@Z@Xk", Net: "tcp", Addr: "db:3306"}
+forms3	cfg.toml	postgres	常见	secret	1	1	ok	[database]\nuser = "app"\npassword = "@Z@Xk"
+forms3	cfg.my-cnf	mysql	常见	secret	1	1	ok	[client]\nuser=root\npassword=@Z@Xk
+forms3	cfg.pgpass-line	postgres	少见	secret	0	0	limit	db:5432:app:app:@Z@Xk
+forms3	cm.root-slash	mysql	常见	secret	0	0	limit	-- root/@Z@Xk\nSELECT 1
+forms3	cm.user-pass	mysql	常见	secret	1	1	ok	-- user: root  pass: @Z@Xk\nSELECT 1
+forms3	cm.login-slash	mysql	常见	secret	0	0	limit	-- login: admin / @Z@Xk\nSELECT 1
+forms3	cm.admin-space	mysql	少见	secret	0	0	limit	-- admin @Z@Xk\nSELECT 1
+forms3	cm.block-at	mysql	少见	secret	0	0	limit	/* prod db: root@10.0.0.5 @Z@Xk */\nSELECT 1
+forms3	cm.prod-user-colon	mysql	常见	secret	0	0	limit	-- prod: root:@Z@Xk\nSELECT 1
+forms3	cm.credentials-words	mysql	常见	secret	1	1	ok	-- credentials root @Z@Xk\nSELECT 1
+forms3	cm.pw-for	postgres	常见	secret	1	1	ok	-- pw for app user: @Z@Xk\nSELECT 1
+forms3	cm.the-password-is	postgres	常见	secret	1	1	ok	-- the password is @Z@Xk\nSELECT 1
+forms3	cm.changed-to	postgres	常见	secret	1	1	ok	-- password was changed to @Z@Xk yesterday\nSELECT 1
+forms3	cm.new-password	postgres	常见	secret	1	1	ok	-- new password: @Z@Xk\nSELECT 1
+forms3	cm.eq-paren	postgres	常见	secret	1	1	ok	-- password = @Z@Xk (prod)\nSELECT 1
+forms3	cm.passwords-plural	postgres	常见	secret	1	1	ok	-- passwords: app=@Z@Xk, admin=@A@Lm\nSELECT 1
+forms3	cm.reset-to	postgres	常见	secret	1	1	ok	-- Password reset to @Z@Xk\nSELECT 1
+forms3	cm.pwd-space	postgres	常见	secret	1	1	ok	-- pwd @Z@Xk\nSELECT 1
+forms3	cm.pw-upper	postgres	常见	secret	1	1	ok	-- PW: @Z@Xk\nSELECT 1
+forms3	cm.hash-comment	mysql	常见	secret	1	1	ok	# password: @Z@Xk\nSELECT 1
+forms3	cm.trailing	mysql	常见	secret	1	1	ok	SELECT 1; -- pass @Z@Xk
+forms3	cm.token-colon	postgres	常见	secret	1	1	ok	-- token: @Z@XkAbCd123\nSELECT 1
+forms3	cm.api-key	postgres	常见	secret	0	1	ok	-- api key @Z@XkAbCd123\nSELECT 1
+forms3	cm.secret-colon	postgres	常见	secret	1	1	ok	-- secret: @Z@Xk\nSELECT 1
+forms3	cm.password-same-as-user	postgres	少见	secret	1	1	ok	-- password same as user, @Z@Xk\nSELECT 1
+forms3	cm.pass-arrow-unicode	postgres	常见	secret	1	1	ok	-- password → @Z@Xk\nSELECT 1
+forms3	cm.password-equals-quoted	postgres	常见	secret	1	1	ok	-- password = "@Z@Xk"\nSELECT 1
+forms3	cm.pwd-was	postgres	常见	secret	1	1	ok	-- pwd was @Z@Xk\nSELECT 1
+forms3	cm.set-it-to	postgres	常见	secret	1	1	ok	-- set the password to @Z@Xk\nSELECT 1
+forms3	zh.shi	postgres	常见	secret	1	1	ok	-- 密码是 @Z@Xk\nSELECT 1
+forms3	zh.kouling-colon	postgres	常见	secret	1	1	ok	-- 口令：@Z@Xk\nSELECT 1
+forms3	zh.db-mima-space	postgres	常见	secret	1	1	ok	-- 数据库密码 @Z@Xk\nSELECT 1
+forms3	zh.chushi-wei	postgres	常见	secret	1	1	ok	-- 初始密码为@Z@Xk\nSELECT 1
+forms3	zh.moren-colon	postgres	常见	secret	1	1	ok	-- 默认密码：@Z@Xk\nSELECT 1
+forms3	zh.admin-comma	postgres	常见	secret	1	1	ok	-- 管理员账号admin，密码@Z@Xk\nSELECT 1
+forms3	zh.miyao	postgres	常见	secret	1	1	ok	-- 密钥：@Z@Xk\nSELECT 1
+forms3	zh.denglu-halfcolon	postgres	常见	secret	1	1	ok	-- 登录密码: @Z@Xk\nSELECT 1
+forms3	zh.user-mima	postgres	常见	secret	1	1	ok	-- 用户名 root 密码 @Z@Xk\nSELECT 1
+forms3	zh.slash-pair	postgres	常见	secret	1	1	ok	-- 账号/密码：root/@Z@Xk\nSELECT 1
+forms3	zh.pwd-fullcolon	postgres	常见	secret	1	1	ok	-- pwd：@Z@Xk\nSELECT 1
+forms3	zh.gaicheng	postgres	常见	secret	1	1	ok	-- 新密码改成了 @Z@Xk\nSELECT 1
+forms3	zh.paren	postgres	常见	secret	1	1	ok	-- 密码（生产）：@Z@Xk\nSELECT 1
+forms3	zh.no-word	postgres	少见	secret	0	0	limit	-- 生产库 root @Z@Xk\nSELECT 1
+forms3	zh.quoted	postgres	常见	secret	1	1	ok	-- 密码: '@Z@Xk'\nSELECT 1
+forms3	zh.jiushi	postgres	常见	secret	1	1	ok	-- 密码就是 @Z@Xk\nSELECT 1
+forms3	zh.doushi	postgres	常见	secret	0	1	ok	-- 测试环境密码都是@Z@Xk\nSELECT 1
+forms3	zh.traditional	postgres	常见	secret	1	1	ok	-- 密碼：@Z@Xk\nSELECT 1
+forms3	zh.zhanghao	postgres	常见	secret	1	1	ok	-- 帐号 admin 密码 @Z@Xk\nSELECT 1
+forms3	zh.lianjiechuan	postgres	常见	secret	1	1	ok	-- 连接串：mysql://root:@Z@Xk@db/shop\nSELECT 1
+forms3	zh.kouling-space	postgres	常见	secret	1	1	ok	-- 口令 @Z@Xk\nSELECT 1
+forms3	zh.mima-shi-quoted	postgres	常见	secret	1	1	ok	-- 密码是“@Z@Xk”\nSELECT 1
+forms3	zh.mima-dou-hao	postgres	常见	secret	1	1	ok	-- 用户 root，密码 @Z@Xk，端口 3306\nSELECT 1
+forms3	zh.yonghu-mima-colon	postgres	常见	secret	1	1	ok	-- 用户名：root 密码：@Z@Xk\nSELECT 1
+forms3	my.create-user	mysql	常见	secret	1	1	ok	CREATE USER 'u'@'%' IDENTIFIED BY '@Z@Xk'
+forms3	my.with-plugin-by	mysql	常见	secret	1	1	ok	CREATE USER u@localhost IDENTIFIED WITH mysql_native_password BY '@Z@Xk'
+forms3	my.as-hash	mysql	常见	secret	1	1	ok	CREATE USER u IDENTIFIED WITH caching_sha2_password AS '$A$005$@Z@Xkabcdefghijklmn'
+forms3	my.retain	mysql	常见	secret	1	1	ok	ALTER USER u IDENTIFIED BY '@Z@Xk' RETAIN CURRENT PASSWORD
+forms3	my.set-password	mysql	常见	secret	1	1	ok	SET PASSWORD = '@Z@Xk'
+forms3	my.set-password-fn	mysql	常见	secret	1	1	ok	SET PASSWORD FOR 'u'@'%' = PASSWORD('@Z@Xk')
+forms3	my.grant-identified	mysql	常见	secret	1	1	ok	GRANT ALL ON shop.* TO 'u'@'%' IDENTIFIED BY '@Z@Xk'
+forms3	my.double-quoted	mysql	常见	secret	1	1	ok	ALTER USER u IDENTIFIED BY "@Z@Xk"
+forms3	my.mariadb-ed25519	mysql	常见	secret	1	1	ok	CREATE USER u IDENTIFIED VIA ed25519 USING PASSWORD('@Z@Xk')
+forms3	my.mariadb-or-socket	mysql	常见	secret	1	1	ok	ALTER USER u IDENTIFIED VIA mysql_native_password USING PASSWORD('@Z@Xk') OR unix_socket
+forms3	my.replication-source	mysql	常见	secret	1	1	ok	CHANGE REPLICATION SOURCE TO SOURCE_HOST='db', SOURCE_USER='repl', SOURCE_PASSWORD='@Z@Xk'
+forms3	my.change-master	mysql	常见	secret	1	1	ok	CHANGE MASTER TO MASTER_HOST='db', MASTER_USER='repl', MASTER_PASSWORD='@Z@Xk'
+forms3	my.start-replica	mysql	常见	secret	1	1	ok	START REPLICA USER='repl' PASSWORD='@Z@Xk'
+forms3	my.create-server	mysql	常见	secret	1	1	ok	CREATE SERVER s FOREIGN DATA WRAPPER mysql OPTIONS (HOST 'db', USER 'u', PASSWORD '@Z@Xk', DATABASE 'shop')
+forms3	my.replace	mysql	常见	secret	1	1	ok	ALTER USER u IDENTIFIED BY '@Z@Xk' REPLACE '@A@Lm'
+forms3	my.expire	mysql	常见	secret	1	1	ok	CREATE USER u IDENTIFIED BY '@Z@Xk' PASSWORD EXPIRE INTERVAL 90 DAY
+forms3	my.two-users	mysql	常见	secret	1	1	ok	ALTER USER u IDENTIFIED BY '@Z@Xk', v IDENTIFIED BY '@A@Lm'
+forms3	my.escaped-quote	mysql	常见	secret	1	1	ok	ALTER USER u IDENTIFIED BY '@Z@''Xk9'
+forms3	my.backslash-quote	mysql	常见	secret	1	1	ok	ALTER USER u IDENTIFIED BY '@Z@\\'Xk9'
+forms3	my.lowercase	mysql	常见	secret	1	1	ok	create user u identified by '@Z@Xk'
+forms3	my.multiline	mysql	常见	secret	1	1	ok	CREATE USER 'app'@'%'\n  IDENTIFIED BY\n  '@Z@Xk';
+forms3	my.mysqladmin	mysql	常见	secret	1	1	ok	mysqladmin -u root -p@Z@Xk password '@A@Lm'
+forms3	pg.create-user	postgres	常见	secret	1	1	ok	CREATE USER u WITH PASSWORD '@Z@Xk'
+forms3	pg.valid-until	postgres	常见	secret	1	1	ok	CREATE ROLE u LOGIN PASSWORD '@Z@Xk' VALID UNTIL '2027-01-01'
+forms3	pg.encrypted	postgres	常见	secret	1	1	ok	ALTER ROLE u WITH ENCRYPTED PASSWORD '@Z@Xk'
+forms3	pg.e-string	postgres	常见	secret	1	1	ok	ALTER USER u PASSWORD E'@Z@Xk'
+forms3	pg.dollar	postgres	常见	secret	1	1	ok	CREATE USER u PASSWORD $$@Z@Xk$$
+forms3	pg.dollar-tag	postgres	常见	secret	1	1	ok	ALTER ROLE u PASSWORD $pw$@Z@Xk$pw$
+forms3	pg.user-mapping	postgres	常见	secret	1	1	ok	CREATE USER MAPPING FOR app SERVER remote OPTIONS (user 'r', password '@Z@Xk')
+forms3	pg.alter-user-mapping	postgres	常见	secret	1	1	ok	ALTER USER MAPPING FOR app SERVER remote OPTIONS (SET password '@Z@Xk')
+forms3	pg.dblink	postgres	常见	secret	1	1	ok	SELECT dblink_connect('host=db user=u password=@Z@Xk dbname=app')
+forms3	pg.subscription	postgres	常见	secret	1	1	ok	CREATE SUBSCRIPTION s CONNECTION 'host=db user=repl password=@Z@Xk dbname=app' PUBLICATION p
+forms3	pg.alter-subscription	postgres	常见	secret	1	1	ok	ALTER SUBSCRIPTION s CONNECTION 'host=db password=@Z@Xk'
+forms3	pg.scram-hash	postgres	常见	secret	1	1	ok	CREATE ROLE u WITH LOGIN PASSWORD 'SCRAM-SHA-256$4096:@Z@Xkabc$def:ghi'
+forms3	pg.trailing-comment	postgres	常见	secret	1	1	ok	ALTER ROLE u PASSWORD '@Z@Xk' -- rotate
+forms3	pg.format-do	postgres	常见	secret	1	1	ok	DO $$ BEGIN EXECUTE format('ALTER ROLE %I PASSWORD %L', 'u', '@Z@Xk'); END $$
+forms3	pg.format-select	postgres	常见	secret	1	1	ok	SELECT format('ALTER ROLE app PASSWORD %L', '@Z@Xk')
+forms3	pg.in-role	postgres	常见	secret	1	1	ok	CREATE USER u WITH PASSWORD '@Z@Xk' IN ROLE readers
+forms3	pg.lowercase	postgres	常见	secret	1	1	ok	alter user u with password '@Z@Xk';
+forms3	pg.multiline	postgres	常见	secret	1	1	ok	CREATE ROLE app\n  LOGIN\n  PASSWORD\n  '@Z@Xk';
+forms3	pg.u-amp	postgres	少见	secret	1	1	ok	ALTER ROLE u PASSWORD U&'@Z@\\0058k'
+forms3	pg.psql-conninfo	postgres	常见	secret	1	1	ok	\\c "host=db user=app password=@Z@Xk dbname=app"
+forms3	pg.pg-dump	postgres	常见	secret	1	1	ok	pg_dump "host=db user=app password=@Z@Xk" > d.sql
+forms3	pg.psql-url	postgres	常见	secret	1	1	ok	psql postgresql://app:@Z@Xk@db/app
+forms3	pg.pgpassword-inline	postgres	常见	secret	1	1	ok	PGPASSWORD=@Z@Xk psql -h db -U app app
+forms3	pg.function-call	postgres	少见	secret	0	0	limit	SELECT admin.reset_user('app', '@Z@Xk')
+forms3	mg.create-user	mongodb	常见	secret	1	1	ok	db.createUser({user: "u", pwd: "@Z@Xk", roles: ["readWrite"]})
+forms3	mg.update-user	mongodb	常见	secret	1	1	ok	db.updateUser("u", {pwd: "@Z@Xk"})
+forms3	mg.change-user-password	mongodb	常见	secret	1	1	ok	db.changeUserPassword("u", "@Z@Xk")
+forms3	mg.auth-positional	mongodb	常见	secret	1	1	ok	db.auth("u", "@Z@Xk")
+forms3	mg.auth-doc	mongodb	常见	secret	1	1	ok	db.auth({user: "u", pwd: "@Z@Xk"})
+forms3	mg.sibling-auth	mongodb	常见	secret	1	1	ok	db.getSiblingDB("admin").auth("u", "@Z@Xk")
+forms3	mg.run-command	mongodb	常见	secret	1	1	ok	db.runCommand({createUser: "u", pwd: "@Z@Xk", roles: []})
+forms3	mg.admin-command	mongodb	常见	secret	1	1	ok	db.adminCommand({updateUser: "u", pwd: "@Z@Xk"})
+forms3	mg.use-admin	mongodb	常见	secret	1	1	ok	use admin\ndb.createUser({user:"root",pwd:"@Z@Xk",roles:["root"]})
+forms3	mg.single-quotes	mongodb	常见	secret	1	1	ok	db.createUser({user: 'u', pwd: '@Z@Xk', roles: [{role: 'read', db: 'app'}], mechanisms: ['SCRAM-SHA-256']})
+forms3	mg.mongosh-url	mongodb	常见	secret	1	1	ok	mongosh "mongodb://u:@Z@Xk@db:27017/admin"
+forms3	mg.mongosh-p	mongodb	常见	secret	1	1	ok	mongosh --host db -u u -p @Z@Xk --authenticationDatabase admin
+forms3	mg.connect	mongodb	常见	secret	1	1	ok	conn = connect("mongodb://u:@Z@Xk@db/app")
+forms3	mg.insert-password	mongodb	数据	secret	1	1	ok	db.users.insertOne({name: "a", password: "@Z@Xk"})
+forms3	mg.set-pwd	mongodb	数据	secret	1	1	ok	db.users.updateOne({_id: 1}, {$set: {pwd: "@Z@Xk"}})
+forms3	mg.auth-mechanism-doc	mongodb	常见	secret	1	1	ok	db.auth({user: "u", pwd: "@Z@Xk", mechanism: "SCRAM-SHA-256"})
+forms3	mg.create-user-multiline	mongodb	常见	secret	1	1	ok	db.createUser(\n  {\n    user: "u",\n    pwd: "@Z@Xk",\n    roles: []\n  }\n)
+forms3	rd.auth	redis	常见	secret	1	1	ok	AUTH @Z@Xk
+forms3	rd.auth-user	redis	常见	secret	1	1	ok	AUTH default @Z@Xk
+forms3	rd.auth-lower	redis	常见	secret	1	1	ok	auth @Z@Xk
+forms3	rd.auth-quoted	redis	常见	secret	1	1	ok	AUTH "@Z@Xk"
+forms3	rd.acl-setuser	redis	常见	secret	1	1	ok	ACL SETUSER u on >@Z@Xk ~* +@all
+forms3	rd.acl-resetpass	redis	常见	secret	1	1	ok	ACL SETUSER u on resetpass >@Z@Xk ~app:* +get
+forms3	rd.acl-remove	redis	常见	secret	1	1	ok	ACL SETUSER u <@Z@Xk
+forms3	rd.acl-two	redis	常见	secret	1	1	ok	ACL SETUSER u >@Z@Xk >@A@Lm
+forms3	rd.config-requirepass	redis	常见	secret	1	1	ok	CONFIG SET requirepass @Z@Xk
+forms3	rd.config-masterauth	redis	常见	secret	1	1	ok	CONFIG SET masterauth @Z@Xk
+forms3	rd.config-primaryauth	redis	常见	secret	1	1	ok	CONFIG SET primaryauth @Z@Xk
+forms3	rd.config-quoted	redis	常见	secret	1	1	ok	CONFIG SET requirepass "@Z@Xk"
+forms3	rd.config-multi	redis	常见	secret	1	1	ok	CONFIG SET maxmemory 1gb requirepass @Z@Xk
+forms3	rd.migrate-auth	redis	常见	secret	1	1	ok	MIGRATE db 6379 key 0 5000 AUTH @Z@Xk
+forms3	rd.migrate-auth2	redis	常见	secret	1	1	ok	MIGRATE db 6379 "" 0 5000 AUTH2 repl @Z@Xk KEYS a b
+forms3	rd.hello-auth	redis	常见	secret	1	1	ok	HELLO 3 AUTH default @Z@Xk
+forms3	rd.hello-auth-setname	redis	常见	secret	1	1	ok	HELLO 3 AUTH u @Z@Xk SETNAME app
+forms3	rd.cli-a	redis	常见	secret	1	1	ok	redis-cli -h cache -a @Z@Xk
+forms3	rd.cli-pass	redis	常见	secret	1	1	ok	redis-cli --pass @Z@Xk -h cache
+forms3	rd.cli-u	redis	常见	secret	1	1	ok	redis-cli -u redis://u:@Z@Xk@cache:6379
+forms3	rd.sentinel-auth-pass	redis	常见	secret	1	1	ok	SENTINEL SET mymaster auth-pass @Z@Xk
+forms3	rd.sentinel-config	redis	常见	secret	1	1	ok	SENTINEL CONFIG SET sentinel-pass @Z@Xk
+forms3	rd.tls-key-file-pass	redis	常见	secret	1	1	ok	CONFIG SET tls-key-file-pass @Z@Xk
+forms3	rd.hset-password	redis	数据	secret	1	1	ok	HSET user:1 password @Z@Xk
+forms3	rd.set-key-password	redis	数据	secret	1	1	ok	SET app:db_password @Z@Xk
+forms3	rd.set-key-pass	redis	数据	secret	1	1	ok	SET config:smtp:pass @Z@Xk
+forms3	rd.multi-auth	redis	少见	secret	1	1	ok	MULTI\nAUTH @Z@Xk\nEXEC
+forms3	cli.mysql-p	mysql	常见	secret	1	1	ok	mysql -h db -u root -p@Z@Xk shop
+forms3	cli.mysql-password-eq	mysql	常见	secret	1	1	ok	mysql -h db -u root --password=@Z@Xk shop
+forms3	cli.mysqldump	mysql	常见	secret	1	1	ok	mysqldump -uroot -p@Z@Xk shop > dump.sql
+forms3	cli.mariadb-quoted	mysql	常见	secret	1	1	ok	mariadb -uroot -p'@Z@Xk'
+forms3	cli.mysqlsh	mysql	常见	secret	0	1	ok	mysqlsh root:@Z@Xk@db:3306
+forms3	cli.mysql-url	mysql	常见	secret	1	1	ok	mysql://root:@Z@Xk@db:3306/shop
+forms3-ordinary	ddl.django-auth-user	postgres	ordinary	ordinary	0	0	ok	CREATE TABLE "auth_user" ("id" serial PRIMARY KEY, "password" varchar(128) NOT NULL, "last_login" timestamptz NULL, "username" varchar(150) NOT NULL UNIQUE)
+forms3-ordinary	ddl.devise	postgres	ordinary	ordinary	0	0	ok	CREATE TABLE users (id bigserial PRIMARY KEY, email varchar DEFAULT '' NOT NULL, encrypted_password varchar DEFAULT '' NOT NULL, reset_password_token varchar, reset_password_sent_at timestamp, remember_created_at timestamp)
+forms3-ordinary	ddl.laravel-users	mysql	ordinary	ordinary	0	0	ok	CREATE TABLE `users` (`id` bigint unsigned NOT NULL AUTO_INCREMENT, `password` varchar(255) NOT NULL, `remember_token` varchar(100) DEFAULT NULL, PRIMARY KEY (`id`))
+forms3-ordinary	ddl.laravel-resets	mysql	ordinary	ordinary	1	0	ok	CREATE TABLE `password_reset_tokens` (`email` varchar(255) NOT NULL, `token` varchar(255) NOT NULL, `created_at` timestamp NULL DEFAULT NULL, PRIMARY KEY (`email`))
+forms3-ordinary	ddl.laravel-pat	mysql	ordinary	ordinary	1	0	ok	CREATE TABLE `personal_access_tokens` (`id` bigint unsigned NOT NULL AUTO_INCREMENT, `tokenable_type` varchar(255) NOT NULL, `token` varchar(64) NOT NULL, `abilities` text, UNIQUE KEY `personal_access_tokens_token_unique` (`token`))
+forms3-ordinary	ddl.spring-security	mysql	ordinary	ordinary	0	0	ok	CREATE TABLE users (username VARCHAR(50) NOT NULL PRIMARY KEY, password VARCHAR(500) NOT NULL, enabled BOOLEAN NOT NULL)
+forms3-ordinary	ddl.spring-remember	mysql	ordinary	ordinary	0	0	ok	CREATE TABLE persistent_logins (username VARCHAR(64) NOT NULL, series VARCHAR(64) PRIMARY KEY, token VARCHAR(64) NOT NULL, last_used TIMESTAMP NOT NULL)
+forms3-ordinary	ddl.aspnet-identity	mysql	ordinary	ordinary	0	0	ok	CREATE TABLE AspNetUsers (Id varchar(255) NOT NULL, UserName varchar(256), PasswordHash longtext, SecurityStamp longtext, ConcurrencyStamp longtext, PRIMARY KEY (Id))
+forms3-ordinary	ddl.aspnet-tokens	mysql	ordinary	ordinary	0	0	ok	CREATE TABLE AspNetUserTokens (UserId varchar(255) NOT NULL, LoginProvider varchar(128) NOT NULL, Name varchar(128) NOT NULL, Value longtext)
+forms3-ordinary	ddl.wordpress	mysql	ordinary	ordinary	0	0	ok	CREATE TABLE wp_users (ID bigint(20) unsigned NOT NULL auto_increment, user_login varchar(60) NOT NULL default '', user_pass varchar(255) NOT NULL default '', user_activation_key varchar(255) NOT NULL default '', PRIMARY KEY (ID))
+forms3-ordinary	ddl.nextauth-accounts	postgres	ordinary	ordinary	0	0	ok	CREATE TABLE accounts (id SERIAL, "userId" INTEGER NOT NULL, refresh_token TEXT, access_token TEXT, expires_at BIGINT, id_token TEXT, scope TEXT, session_state TEXT, token_type TEXT, PRIMARY KEY (id))
+forms3-ordinary	ddl.nextauth-vt	postgres	ordinary	ordinary	0	0	ok	CREATE TABLE verification_token (identifier TEXT NOT NULL, expires TIMESTAMPTZ NOT NULL, token TEXT NOT NULL, PRIMARY KEY (identifier, token))
+forms3-ordinary	ddl.supabase-auth	postgres	ordinary	ordinary	0	0	ok	CREATE TABLE auth.users (id uuid NOT NULL, encrypted_password varchar(255), confirmation_token varchar(255), recovery_token varchar(255), email_change_token_new varchar(255))
+forms3-ordinary	ddl.keycloak-credential	postgres	ordinary	ordinary	0	0	ok	CREATE TABLE credential (id varchar(36) NOT NULL, salt bytea, type varchar(255), user_id varchar(36), created_date bigint, secret_data text, credential_data text, priority integer)
+forms3-ordinary	ddl.mysql-col-comment	mysql	ordinary	ordinary	0	0	ok	CREATE TABLE users (id INT PRIMARY KEY, password VARCHAR(255) NOT NULL COMMENT 'bcrypt hash')
+forms3-ordinary	ddl.mysql-col-comment-zh	mysql	ordinary	ordinary	0	0	ok	ALTER TABLE users MODIFY password VARCHAR(255) NOT NULL COMMENT '登录密码（bcrypt）'
+forms3-ordinary	ddl.pg-comment-on	postgres	ordinary	ordinary	0	0	ok	COMMENT ON COLUMN users.password IS 'bcrypt hash, never plain text'
+forms3-ordinary	ddl.pg-comment-on-zh	postgres	ordinary	ordinary	0	0	ok	COMMENT ON COLUMN users.password_hash IS '存 bcrypt 哈希'
+forms3-ordinary	ddl.pg-default-empty	postgres	ordinary	ordinary	0	0	ok	CREATE TABLE users (password text NOT NULL DEFAULT '')
+forms3-ordinary	ddl.add-column	postgres	ordinary	ordinary	0	0	ok	ALTER TABLE users ADD COLUMN password_changed_at timestamptz
+forms3-ordinary	ddl.index-token-hash	postgres	ordinary	ordinary	0	0	ok	CREATE INDEX ON api_tokens (token_hash)
+forms3-ordinary	ddl.password-history	postgres	ordinary	ordinary	0	0	ok	-- 修改密码功能用的表\nCREATE TABLE password_history (user_id int, password_hash text, changed_at timestamptz)
+forms3-ordinary	q.author	postgres	ordinary	ordinary	0	0	ok	SELECT id, author, title FROM posts WHERE author = 'ann'
+forms3-ordinary	q.passengers	postgres	ordinary	ordinary	0	0	ok	SELECT * FROM passengers WHERE flight_id = 7
+forms3-ordinary	q.compass	postgres	ordinary	ordinary	0	0	ok	UPDATE compass_readings SET heading = 90 WHERE id = 3
+forms3-ordinary	q.password-hash-null	postgres	ordinary	ordinary	0	0	ok	SELECT * FROM users WHERE password_hash IS NULL
+forms3-ordinary	q.set-password-param-pg	postgres	ordinary	ordinary	0	0	ok	UPDATE users SET password_hash = $1 WHERE id = $2
+forms3-ordinary	q.set-password-param-my	mysql	ordinary	ordinary	0	0	ok	UPDATE users SET password = ? WHERE id = ?
+forms3-ordinary	q.set-password-named	postgres	ordinary	ordinary	0	0	ok	UPDATE users SET password = :password WHERE id = :id
+forms3-ordinary	q.insert-session-params	postgres	ordinary	ordinary	0	0	ok	INSERT INTO sessions (token, user_id) VALUES ($1, $2)
+forms3-ordinary	q.oauth-expired	postgres	ordinary	ordinary	0	0	ok	SELECT * FROM oauth_tokens WHERE expires_at < now()
+forms3-ordinary	q.auth-events	postgres	ordinary	ordinary	0	0	ok	SELECT count(*) FROM auth_events WHERE type = 'login_failed'
+forms3-ordinary	q.secrets-table	postgres	ordinary	ordinary	0	0	ok	SELECT secret_id, created_at FROM secrets ORDER BY created_at DESC
+forms3-ordinary	q.passport	postgres	ordinary	ordinary	0	0	ok	SELECT u.passport_no FROM users u WHERE u.id = 1
+forms3-ordinary	q.auth-provider	postgres	ordinary	ordinary	0	0	ok	SELECT * FROM users WHERE auth_provider = 'google'
+forms3-ordinary	q.token-type	postgres	ordinary	ordinary	0	0	ok	SELECT * FROM tokens WHERE token_type = 'bearer'
+forms3-ordinary	q.token-column	postgres	ordinary	ordinary	0	0	ok	SELECT token FROM sessions LIMIT 10
+forms3-ordinary	q.pass-bool	postgres	ordinary	ordinary	0	0	ok	SELECT * FROM checks WHERE pass = true
+forms3-ordinary	q.bypass	postgres	ordinary	ordinary	0	0	ok	SELECT rolname, rolbypassrls FROM pg_roles
+forms3-ordinary	q.passed	postgres	ordinary	ordinary	0	0	ok	SELECT passed, failed FROM test_runs WHERE suite = 'api'
+forms3-ordinary	q.compass-pass	postgres	ordinary	ordinary	0	0	ok	SELECT * FROM compass WHERE pass_count > 3
+forms3-ordinary	q.token-not-null	postgres	ordinary	ordinary	0	0	ok	SELECT * FROM users WHERE token IS NOT NULL
+forms3-ordinary	q.resets-by-email	postgres	ordinary	ordinary	0	0	ok	SELECT token, created_at FROM password_resets WHERE email = 'a@b.c'
+forms3-ordinary	q.token-in-params	mysql	ordinary	ordinary	0	0	ok	DELETE FROM sessions WHERE token IN (?, ?, ?)
+forms3-ordinary	q.auth-join	postgres	ordinary	ordinary	0	0	ok	SELECT u.id FROM users u JOIN auth_identities a ON a.user_id = u.id WHERE a.provider = 'github'
+forms3-ordinary	q.secret-flag	postgres	ordinary	ordinary	0	0	ok	UPDATE notes SET is_secret = false WHERE id = 5
+forms3-ordinary	q.author-like	mysql	ordinary	ordinary	0	0	ok	SELECT * FROM books WHERE author LIKE '%Tolkien%'
+forms3-ordinary	q.passenger-name	mysql	ordinary	ordinary	0	0	ok	INSERT INTO passengers (name, seat) VALUES ('Ann Lee', '12A')
+forms3-ordinary	q.tokens-count	postgres	ordinary	ordinary	0	0	ok	SELECT user_id, count(*) AS tokens FROM api_tokens GROUP BY user_id HAVING count(*) > 5
+forms3-ordinary	q.mysql-user	mysql	ordinary	ordinary	0	0	ok	SELECT user, host, plugin, authentication_string FROM mysql.user
+forms3-ordinary	q.pg-authid	postgres	ordinary	ordinary	0	0	ok	SELECT rolname, rolpassword IS NOT NULL AS has_pw FROM pg_authid
+forms3-ordinary	q.validate-password-show	mysql	ordinary	ordinary	0	0	ok	SHOW VARIABLES LIKE 'validate_password%'
+forms3-ordinary	q.validate-password-policy	mysql	ordinary	ordinary	0	0	ok	SET GLOBAL validate_password.policy = LOW
+forms3-ordinary	q.validate-password-length	mysql	ordinary	ordinary	0	0	ok	SET GLOBAL validate_password.length = 6
+forms3-ordinary	q.password-expire	mysql	ordinary	ordinary	0	0	ok	ALTER USER 'u'@'%' PASSWORD EXPIRE
+forms3-ordinary	q.password-history	mysql	ordinary	ordinary	0	0	ok	ALTER USER 'u'@'%' PASSWORD HISTORY 5
+forms3-ordinary	q.password-require-current	mysql	ordinary	ordinary	0	0	ok	ALTER USER 'u'@'%' PASSWORD REQUIRE CURRENT
+forms3-ordinary	q.identified-with-plugin	mysql	ordinary	ordinary	0	0	ok	ALTER USER 'u'@'%' IDENTIFIED WITH caching_sha2_password
+forms3-ordinary	q.default-auth-plugin	mysql	ordinary	ordinary	0	0	ok	SELECT @@default_authentication_plugin
+forms3-ordinary	q.pg-password-encryption	postgres	ordinary	ordinary	0	0	ok	SET password_encryption = 'scram-sha-256'
+forms3-ordinary	q.pg-alter-system	postgres	ordinary	ordinary	0	0	ok	ALTER SYSTEM SET password_encryption = 'scram-sha-256'
+forms3-ordinary	q.pg-show	postgres	ordinary	ordinary	0	0	ok	SHOW password_encryption
+forms3-ordinary	q.pg-password-null	postgres	ordinary	ordinary	0	0	ok	ALTER ROLE app PASSWORD NULL
+forms3-ordinary	q.pg-valid-until	postgres	ordinary	ordinary	0	0	ok	ALTER ROLE app VALID UNTIL 'infinity'
+forms3-ordinary	q.pg-hba	postgres	ordinary	ordinary	0	0	ok	SELECT * FROM pg_hba_file_rules WHERE auth_method = 'trust'
+forms3-ordinary	q.zh-comment-mima	postgres	ordinary	ordinary	0	0	ok	-- 密码字段存的是 bcrypt 哈希\nSELECT id FROM users
+forms3-ordinary	q.zh-comment-reset	postgres	ordinary	ordinary	0	0	ok	-- 重置密码令牌的过期时间\nALTER TABLE users ADD COLUMN reset_expires_at timestamptz
+forms3-ordinary	q.zh-comment-plain	postgres	ordinary	ordinary	0	0	ok	-- 这里不要存明文密码\nUPDATE users SET password_hash = crypt($1, gen_salt('bf')) WHERE id = $2
+forms3-ordinary	q.zh-comment-errors	postgres	ordinary	ordinary	0	0	ok	-- 密码错误次数\nSELECT login_failures FROM users WHERE id = 1
+forms3-ordinary	q.zh-comment-change	postgres	ordinary	ordinary	0	0	ok	-- 用户修改密码后要清掉所有会话\nDELETE FROM sessions WHERE user_id = 1
+forms3-ordinary	q.zh-comment-mima-ziduan	mysql	ordinary	ordinary	0	0	ok	-- 密码 字段长度改成 255\nALTER TABLE users MODIFY password VARCHAR(255)
+forms3-ordinary	q.en-comment-rotate	postgres	ordinary	ordinary	0	0	ok	-- rotate api tokens older than 90 days\nDELETE FROM api_tokens WHERE created_at < now() - interval '90 days'
+forms3-ordinary	q.en-comment-pass	postgres	ordinary	ordinary	0	0	ok	-- pass the user id as $1\nSELECT * FROM users WHERE id = $1
+forms3-ordinary	q.en-comment-auth	postgres	ordinary	ordinary	0	0	ok	-- auth required for this view\nSELECT * FROM admin_stats
+forms3-ordinary	q.en-comment-secret	postgres	ordinary	ordinary	0	0	ok	-- secret sauce: the CTE below\nWITH x AS (SELECT 1) SELECT * FROM x
+forms3-ordinary	q.en-comment-token-bucket	postgres	ordinary	ordinary	0	0	ok	-- token bucket refill\nUPDATE buckets SET tokens = least(capacity, tokens + 10)
+forms3-ordinary	mg.projection	mongodb	ordinary	ordinary	0	0	ok	db.users.find({}, {password: 0, token: 0})
+forms3-ordinary	mg.unset	mongodb	ordinary	ordinary	0	0	ok	db.users.updateMany({}, {$unset: {password: ""}})
+forms3-ordinary	mg.exists	mongodb	ordinary	ordinary	0	0	ok	db.users.find({password: {$exists: true}})
+forms3-ordinary	mg.index-token	mongodb	ordinary	ordinary	0	0	ok	db.users.createIndex({resetPasswordToken: 1}, {sparse: true})
+forms3-ordinary	mg.token-in	mongodb	ordinary	ordinary	0	0	ok	db.sessions.find({token: {$in: ids}})
+forms3-ordinary	mg.expired	mongodb	ordinary	ordinary	0	0	ok	db.tokens.deleteMany({expiresAt: {$lt: new Date()}})
+forms3-ordinary	mg.auth-source-field	mongodb	ordinary	ordinary	0	0	ok	db.connections.find({authSource: 'admin'})
+forms3-ordinary	mg.author	mongodb	ordinary	ordinary	0	0	ok	db.posts.find({author: 'ann'}).sort({createdAt: -1})
+forms3-ordinary	mg.passengers	mongodb	ordinary	ordinary	0	0	ok	db.passengers.countDocuments({flight: 'QF1'})
+forms3-ordinary	mg.create-user-prompt	mongodb	ordinary	ordinary	0	0	ok	db.createUser({ user: "u", pwd: passwordPrompt(), roles: [] })
+forms3-ordinary	rd.config-get	redis	ordinary	ordinary	0	0	ok	CONFIG GET requirepass
+forms3-ordinary	rd.config-get-glob	redis	ordinary	ordinary	0	0	ok	CONFIG GET *pass*
+forms3-ordinary	rd.acl-getuser	redis	ordinary	ordinary	0	0	ok	ACL GETUSER default
+forms3-ordinary	rd.acl-nopass	redis	ordinary	ordinary	0	0	ok	ACL SETUSER app on nopass ~* +@all
+forms3-ordinary	rd.acl-off	redis	ordinary	ordinary	0	0	ok	ACL SETUSER app off
+forms3-ordinary	rd.hget-hash	redis	ordinary	ordinary	0	0	ok	HGET user:1 password_hash
+forms3-ordinary	rd.passenger	redis	ordinary	ordinary	0	0	ok	SET flag:passenger:1 1
+forms3-ordinary	rd.author	redis	ordinary	ordinary	0	0	ok	GET author:42
+forms3-ordinary	rd.expire-token	redis	ordinary	ordinary	0	0	ok	EXPIRE session:token:abc 3600
+forms3-ordinary	rd.scan-token	redis	ordinary	ordinary	0	0	ok	SCAN 0 MATCH token:* COUNT 100
+forms3-ordinary	rd.del-auth-lock	redis	ordinary	ordinary	0	0	ok	DEL auth:lock
+forms3-ordinary	rd.client-setname	redis	ordinary	ordinary	0	0	ok	CLIENT SETNAME passenger-svc
+forms3-ordinary	rd.hgetall-session	redis	ordinary	ordinary	0	0	ok	HGETALL session:7f3a
+forms3-ordinary	rd.keys-pass	redis	ordinary	ordinary	0	0	ok	KEYS pass*
+gaps	g01.1-no-scheme	mysql	1 no-scheme	secret	1	1	ok	root:@Z@@localhost
+gaps	g02.1-no-scheme	mysql	1 no-scheme	secret	0	1	ok	root:@Z@@localhost:3306
+gaps	g03.1-no-scheme	mysql	1 no-scheme	secret	0	1	ok	root:@Z@@db
+gaps	g04.1-no-scheme	mysql	1 no-scheme	secret	0	1	ok	root:@Z@@db:3306
+gaps	g05.1-no-scheme	mysql	1 no-scheme	secret	0	1	ok	root:@Z@@db:3306/shop
+gaps	g06.1-no-scheme	mysql	1 no-scheme	secret	1	1	ok	root:@Z@@10.0.0.5:3306
+gaps	g07.1-no-scheme	mysql	1 no-scheme	secret	0	1	ok	root:@Z@@tcp(db:3306)/shop
+gaps	g08.1-no-scheme	mysql	1 no-scheme	secret	1	1	ok	app:@Z@@db.example.com/shop
+gaps	g09.1-no-scheme	mysql	1 no-scheme	secret	0	1	ok	mysqlsh root:@Z@@db:3306
+gaps	g10.1-no-scheme	mysql	1 no-scheme	secret	0	1	ok	-- dsn: root:@Z@@tcp(db:3306)/shop
+gaps	g11.1-no-scheme	mysql	1 no-scheme	secret	0	1	ok	user:@Z@@host
+gaps	g12.2-longer-name	mysql	2 longer-name	secret	0	1	ok	SECRET_KEY_BASE=@Z@
+gaps	g13.2-longer-name	mysql	2 longer-name	secret	1	1	ok	SECRET_KEY=@Z@
+gaps	g14.2-longer-name	mysql	2 longer-name	secret	1	1	ok	DJANGO_SECRET_KEY=@Z@
+gaps	g15.2-longer-name	mysql	2 longer-name	secret	1	1	ok	APP_SECRET=@Z@
+gaps	g16.2-longer-name	mysql	2 longer-name	secret	1	1	ok	JWT_SECRET=@Z@
+gaps	g17.2-longer-name	mysql	2 longer-name	secret	1	1	ok	hibernate.connection.password=@Z@
+gaps	g18.2-longer-name	mysql	2 longer-name	secret	1	1	ok	spring.datasource.password=@Z@
+gaps	g19.2-longer-name	mysql	2 longer-name	secret	0	1	ok	<property name="hibernate.connection.password">@Z@</property>
+gaps	g20.2-longer-name	mysql	2 longer-name	secret	1	1	ok	<property name="password" value="@Z@"/>
+gaps	g21.2-longer-name	mysql	2 longer-name	secret	1	1	ok	CHANGE REPLICATION SOURCE TO SOURCE_PASSWORD='@Z@'
+gaps	g22.2-longer-name	mysql	2 longer-name	secret	1	1	ok	CHANGE MASTER TO MASTER_PASSWORD='@Z@'
+gaps	g23.2-longer-name	postgres	2 longer-name	secret	1	1	ok	ALTER SERVER s OPTIONS (SET password '@Z@')
+gaps	g24.3-braces	mysql	3 braces	secret	0	1	ok	Driver={MySQL ODBC 8.0};Server=db;Uid=root;Pwd={@Z@};
+gaps	g25.3-braces	mysql	3 braces	secret	0	1	ok	Pwd={@Z@}
+gaps	g26.3-braces	mysql	3 braces	secret	0	1	ok	Password={@Z@};
+gaps	g27.3-braces	mysql	3 braces	secret	1	1	ok	Password=@Z@;
+gaps	g28.3-tags	mysql	3 tags	secret	0	1	ok	<password>@Z@</password>
+gaps	g29.3-tags	mysql	3 tags	secret	0	1	ok	<Password>@Z@</Password>
+gaps	g30.3-tags	mysql	3 tags	secret	0	1	ok	<entry key="password">@Z@</entry>
+gaps	g31.3-tags	mysql	3 tags	secret	1	1	ok	<add key="DbPassword" value="@Z@" />
+gaps	g32.4-two-words	mysql	4 two-words	secret	0	1	ok	-- api key: @Z@
+gaps	g33.4-two-words	mysql	4 two-words	secret	0	1	ok	-- API Key = @Z@
+gaps	g34.4-two-words	mysql	4 two-words	secret	0	1	ok	-- access key: @Z@
+gaps	g35.4-two-words	mysql	4 two-words	secret	0	1	ok	-- private key: @Z@
+gaps	g36.4-two-words	mysql	4 two-words	secret	1	1	ok	-- secret key: @Z@
+gaps	g37.4-two-words	mysql	4 two-words	secret	1	1	ok	-- auth token: @Z@
+gaps	g38.4-two-words	mysql	4 two-words	secret	1	1	ok	-- api_key: @Z@
+gaps	g39.4-two-words	mysql	4 two-words	secret	1	1	ok	-- 访问密钥：@Z@
+gaps	g40.5-zh	postgres	5 zh	secret	0	1	ok	-- 密码都是@Z@
+gaps	g41.5-zh	postgres	5 zh	secret	0	1	ok	-- 密码均为@Z@
+gaps	g42.5-zh	postgres	5 zh	secret	0	1	ok	-- 密码一律是@Z@
+gaps	g43.5-zh	postgres	5 zh	secret	0	1	ok	-- 密码还是@Z@
+gaps	g44.5-zh	postgres	5 zh	secret	0	1	ok	-- 密码也是@Z@
+gaps	g45.5-zh	postgres	5 zh	secret	0	1	ok	-- 密码就是@Z@
+gaps	g46.5-zh	postgres	5 zh	secret	1	1	ok	-- 密码是@Z@
+gaps	g47.5-zh	postgres	5 zh	secret	1	1	ok	-- 密码为@Z@
+gaps	g48.5-zh	postgres	5 zh	secret	0	1	ok	-- 密码改成了@Z@
+gaps	g49.5-zh	postgres	5 zh	secret	0	1	ok	-- 密码设为@Z@
+gaps	g50.5-zh	postgres	5 zh	secret	0	1	ok	-- 密码统一用@Z@
+gaps	g51.5-zh	postgres	5 zh	secret	1	1	ok	-- 新密码@Z@
+gaps	g52.5-zh	postgres	5 zh	secret	1	1	ok	-- 默认密码 @Z@
+gaps	g53.5-zh	postgres	5 zh	secret	1	1	ok	-- 账号 root 密码 @Z@
+gaps	g54.6-typo	redis	6 typo	secret	0	1	ok	CONFIG SET requirepas @Z@
+gaps	g55.6-typo	redis	6 typo	secret	0	1	ok	CONFIG SET masterauht @Z@
+gaps	g56.6-typo	redis	6 typo	secret	0	1	ok	ACL SETUSR u on >@Z@
+gaps	g57.6-typo	mysql	6 typo	secret	0	1	ok	CHANGE REPLICATION SOURCE TO SOURCE_PASWORD='@Z@'
+gaps	g58.6-typo	mysql	6 typo	secret	1	1	ok	ALTER USER u IDENTIFED BY '@Z@'
+gaps	g59.6-typo	redis	6 typo	secret	1	1	ok	AUHT @Z@
+gaps	g60.7-acl	redis	7 acl	secret	0	0	limit	ACL SETUSER u on @Z@ ~* +@all
+gaps	g61.7-acl	redis	7 acl	secret	1	1	ok	ACL SETUSER u on #@Z@
+gaps	g62.8-raise	postgres	8 raise	secret	0	0	limit	DO $$ BEGIN RAISE EXCEPTION 'cannot set password %', '@Z@'; END $$
+gaps	g63.9-positional	mysql	9 positional	secret	0	0	limit	new PDO('mysql:host=db;dbname=shop', 'root', '@Z@')
+gaps	g64.9-positional	mysql	9 positional	secret	0	0	limit	mysqli_connect('db', 'root', '@Z@', 'shop')
+gaps	g65.9-positional	postgres	9 positional	secret	0	0	limit	DriverManager.getConnection(url, "app", "@Z@")
+gaps	g66.9-positional	mysql	9 positional	secret	0	0	limit	new Sequelize('shop', 'root', '@Z@', {host: 'db'})
+gaps	g67.9-positional	postgres	9 positional	secret	1	1	ok	psycopg2.connect(host='db', user='app', password='@Z@')
+gaps	g68.9-positional	mysql	9 positional	secret	1	1	ok	pymysql.connect(host='db', user='root', passwd='@Z@')
+gaps	g69.9-positional	mysql	9 positional	secret	1	1	ok	mysql.createConnection({host: 'db', user: 'root', password: '@Z@'})
+round4	cjk-pin4	mysql	-	secret	1	0	ok	-- 测试账号 admin，密码：1234\nSELECT 1
+round4	cjk-pin5	mysql	-	secret	1	0	ok	-- 密码：12345\nSELECT 1
+round4	cjk-is-pin	mysql	-	secret	1	0	ok	-- 密码是 8888\nSELECT 1
+round4	cjk-is-pin-tight	mysql	-	secret	1	0	ok	-- 密码是8888\nSELECT 1
+round4	cjk-wei-pin	mysql	-	secret	1	0	ok	-- 初始密码为 0000\nSELECT 1
+round4	cjk-eq-pin	mysql	-	secret	1	0	ok	-- 密码=1234\nSELECT 1
+round4	cjk-colon-ascii-pin	mysql	-	secret	1	0	ok	-- 密码: 12345\nSELECT 1
+round4	cjk-nosep-pin	mysql	-	secret	1	0	ok	-- 账号 admin 密码 1234\nSELECT 1
+round4	cjk-kouling-pin	mysql	-	secret	1	0	ok	-- 口令：9527\nSELECT 1
+round4	cjk-pin3	mysql	-	secret	1	0	ok	-- 密码：666\nSELECT 1
+round4	cjk-fullwidth-pin	mysql	-	secret	1	0	ok	-- 密码：１２３４\nSELECT 1
+round4	cjk-comment-on	postgres	-	secret	1	0	ok	COMMENT ON ROLE app IS '测试账号，密码：1234'
+round4	cjk-redis-value	redis	-	secret	1	0	ok	SET note "测试库密码：12345"
+round4	cjk-pin6	mysql	-	secret	1	1	ok	-- 密码：123456\nSELECT 1
+round4	en-pin4	mysql	-	secret	1	1	ok	-- password: 1234\nSELECT 1
+round4	en-pin5	mysql	-	secret	1	1	ok	-- password = 12345\nSELECT 1
+round4	uah-port-var	mysql	-	secret	1	0	ok	-- app:@Z@Xk@db.example.com:PORT/shop\nSELECT 1
+round4	uah-oracle	mysql	-	secret	1	0	ok	-- scott:@Z@Xk@db.example.com:1521:ORCL\nSELECT 1
+round4	uah-dollar-port	mysql	-	secret	1	0	ok	-- app:@Z@Xk@db.example.com:${PORT}/shop\nSELECT 1
+round4	uah-at-in-pw	mysql	-	secret	1	1	ok	-- root:@Z@@x9@db.example.com/shop\nSELECT 1
+round4	uah-mongo-seed	mysql	-	secret	1	1	ok	-- admin:@Z@Xk@db1.example.com:27017,db2.example.com:27017/admin\nSELECT 1
+round4	uah-ipv6	mysql	-	secret	0	1	ok	-- root:@Z@Xk@[::1]:3306\nSELECT 1
+round4	uah-domain	mysql	-	secret	1	1	ok	-- app:@Z@Xk@db.example.com/shop\nSELECT 1
+round4	uah-underscore-host	mysql	-	secret	0	1	ok	-- app:@Z@Xk@db_primary:3306/shop\nSELECT 1
+round4	uah-trailing-colon	mysql	-	secret	1	1	ok	-- app:@Z@Xk@db.example.com:\nSELECT 1
+round4	uah-paren-after	mysql	-	secret	1	1	ok	-- (app:@Z@Xk@db.example.com)\nSELECT 1
+round4	ins-cred-paren	mysql	-	secret	1	1	ok	INSERT INTO credentials(user, secret) VALUES ('root', '@Z@Xk')
+round4	ins-auth-quoted	postgres	-	secret	1	1	ok	INSERT INTO "auth"("user", "pass") VALUES ('root', '@Z@Xk')
+round4	ins-bt	mysql	-	secret	1	1	ok	INSERT INTO `credentials`(`user`,`pass`) VALUES ('root','@Z@Xk')
+round4	ins-passwords	mysql	-	secret	1	1	ok	INSERT INTO passwords(site, pw) VALUES ('db', '@Z@Xk')
+round4	ins-kv	postgres	-	secret	1	1	ok	INSERT INTO secrets (name, value) VALUES ('db_password', '@Z@Xk')
+round4	on-conflict	postgres	-	secret	1	1	ok	INSERT INTO app_config (key, val) VALUES ('smtp_password', '@Z@Xk') ON CONFLICT (key) DO UPDATE SET val = EXCLUDED.val
+round4	replace-kv	mysql	-	secret	1	1	ok	REPLACE INTO settings(name,value) VALUES('mail.password','@Z@Xk')
+round4	ins-tokens-bt	mysql	-	secret	1	1	ok	INSERT INTO `personal_access_tokens`(`name`,`token`) VALUES ('ci','@Z@Xk0a9b8c7d')
+round4	ins-key-table	postgres	-	secret	0	0	limit	CREATE TABLE IF NOT EXISTS keys (k text); INSERT INTO keys VALUES ('@Z@Xk')
+round4	undotted-cup	mongodb	-	secret	1	1	ok	changeUserPassword("app", "@Z@Xk")
+round4	undotted-auth-sp	mongodb	-	secret	1	1	ok	auth ( "app" , "@Z@Xk" )
+round4	auth-bracket	mongodb	-	secret	0	0	limit	db["auth"]("app", "@Z@Xk")
+round4	auth-optional	mongodb	-	secret	1	1	ok	db?.auth("app", "@Z@Xk")
+round4	getsib	mongodb	-	secret	1	1	ok	db.getSiblingDB("admin").auth("app", "@Z@Xk")
+round4	auth-obj	mongodb	-	secret	1	1	ok	db.auth({user: "app", pwd: "@Z@Xk"})
+round4	auth-single	mongodb	-	secret	1	1	ok	db.auth("app",'@Z@Xk')
+round4	cup	mongodb	-	secret	1	1	ok	db.changeUserPassword("app", "@Z@Xk")
+round4	use-admin-cup	mongodb	-	secret	1	1	ok	use admin\ndb.changeUserPassword("app", "@Z@Xk")
+round4	auth-newline	mongodb	-	secret	1	1	ok	db\n  .auth("app", "@Z@Xk")
+round4	auth-tpl	mongodb	-	secret	1	1	ok	db.auth("app", `@Z@Xk`)
+round4	cjk-gaicheng-pin	mysql	-	secret	0	0	ok	-- 密码改成 1234 了\nSELECT 1
+round4	pw-eq-dollar	postgres	-	ordinary	0	1	ok	SELECT id FROM users WHERE email=$1 AND password=$2
+round4	pw-eq-q	mysql	-	ordinary	0	1	ok	SELECT id FROM users WHERE username=? AND password=?
+round4	pw-eq-md5	mysql	-	ordinary	0	1	ok	SELECT id FROM users WHERE username=? AND password=MD5(?)
+round4	set-pw-null	mysql	-	ordinary	0	1	ok	UPDATE users SET password=NULL WHERE id=3
+round4	set-pw-empty	mysql	-	ordinary	0	1	ok	UPDATE users SET password='' WHERE id=3
+round4	pw-eq-named	postgres	-	ordinary	0	1	ok	UPDATE users SET password=:new_hash WHERE id=:id
+round4	pw-eq-col	mysql	-	ordinary	1	1	known-fp	UPDATE users SET password=password_hash WHERE password IS NULL
+round4	pwd-eq-q	mysql	-	ordinary	0	1	ok	SELECT * FROM members WHERE uid=? AND pwd=?
+round4	pw-eq-crypt	postgres	-	ordinary	0	1	ok	UPDATE users SET password=crypt($1, gen_salt('bf')) WHERE id=$2
+round4	pw-eq-at	mysql	-	ordinary	0	1	ok	SELECT * FROM users WHERE password=@hash
+round4	pw-eq-pyfmt	mysql	-	ordinary	1	1	ok	SELECT * FROM users WHERE password=%s
+round4	pw-eq-sha	postgres	-	ordinary	0	1	ok	SELECT * FROM users WHERE password=encode(sha256($1::bytea), 'hex')
+round4	pw-ne	mysql	-	ordinary	0	1	ok	SELECT count(*) FROM users WHERE password<>'' AND password=password
+round4	spaced-q	mysql	-	ordinary	0	0	ok	SELECT id FROM users WHERE username = ? AND password = ?
+round4	spaced-dollar	postgres	-	ordinary	0	0	ok	SELECT id FROM users WHERE email = $1 AND password = $2
+round4	hget	redis	-	ordinary	0	0	ok	HGET user:1 password
+round4	cast	postgres	-	ordinary	0	0	ok	SELECT id, password::text FROM users
+round4	cast2	postgres	-	ordinary	0	0	ok	SELECT * FROM api_tokens WHERE token::text = $1
+round4	jsonpath	postgres	-	ordinary	0	0	ok	SELECT config #>> '{db,password}' FROM settings WHERE id = 1
+round4	jsonpath2	postgres	-	ordinary	0	0	ok	SELECT data #> '{credentials,user}' FROM t
+round4	jsonb-minus	postgres	-	ordinary	0	0	ok	UPDATE settings SET config = config #- '{smtp,password}'
+round4	backslash	postgres	-	ordinary	0	0	ok	SELECT 'C:\\temp\\' AS dir, password_hint FROM users WHERE password_hint = 'pet'
+round4	pw-expire	mysql	-	ordinary	0	0	ok	ALTER USER 'app'@'%' PASSWORD EXPIRE INTERVAL 90 DAY
+round4	pw-history	mysql	-	ordinary	0	0	ok	ALTER USER 'app'@'%' PASSWORD HISTORY 5 PASSWORD REUSE INTERVAL 365 DAY
+round4	pw-require	mysql	-	ordinary	0	0	ok	ALTER USER 'app'@'%' PASSWORD REQUIRE CURRENT OPTIONAL
+round4	failed-login	mysql	-	ordinary	0	0	ok	CREATE USER 'app'@'%' IDENTIFIED WITH auth_socket FAILED_LOGIN_ATTEMPTS 3 PASSWORD_LOCK_TIME 2
+round4	pw-encryption	postgres	-	ordinary	0	0	ok	SET password_encryption = 'scram-sha-256'
+round4	alter-system	postgres	-	ordinary	0	0	ok	ALTER SYSTEM SET password_encryption = 'scram-sha-256'
+round4	show-pe	postgres	-	ordinary	0	0	ok	SHOW password_encryption
+round4	role-pw-null	postgres	-	ordinary	0	0	ok	ALTER ROLE app PASSWORD NULL
+round4	valid-until	postgres	-	ordinary	0	0	ok	ALTER ROLE app VALID UNTIL '2027-01-01'
+round4	scram	postgres	-	ordinary	0	0	ok	SELECT rolname, rolpassword LIKE 'SCRAM-SHA-256$%' FROM pg_authid
+round4	scan	redis	-	ordinary	0	0	ok	SCAN 0 MATCH user:*:token COUNT 100
+round4	hset-auth	redis	-	ordinary	0	0	ok	HSET session:42 auth sso
+round4	config-get	redis	-	ordinary	0	0	ok	CONFIG GET requirepass
+round4	acl-whoami	redis	-	ordinary	0	0	ok	ACL WHOAMI
+round4	acl-getuser	redis	-	ordinary	0	0	ok	ACL GETUSER app
+round4	get-user-key	redis	-	ordinary	0	0	ok	GET user:1001:password_reset_sent_at
+round4	lock	redis	-	ordinary	0	1	known-fp	SET lock:job42@worker1 1 NX EX 30
+round4	email-key	redis	-	ordinary	0	0	ok	GET user:alice@example.com
+round4	email-key2	redis	-	ordinary	1	1	known-fp	GET session:bob99@example.com
+round4	find-exists	mongodb	-	ordinary	0	0	ok	db.users.find({password: {$exists: false}})
+round4	find-proj	mongodb	-	ordinary	0	0	ok	db.users.find({}, {password: 0, token: 0})
+round4	unset	mongodb	-	ordinary	0	0	ok	db.users.updateMany({}, {$unset: {password: ""}})
+round4	agg	mongodb	-	ordinary	0	0	ok	db.users.aggregate([{$project: {hasPassword: {$gt: ["$password", null]}}}])
+round4	firebase	mongodb	-	ordinary	1	1	known-fp	// firebase.auth().signInWithEmailAndPassword(email, password)\ndb.users.findOne()
+round4	createIndex	mongodb	-	ordinary	0	0	ok	db.users.createIndex({resetToken: 1}, {expireAfterSeconds: 3600})
+round4	token-value-col	postgres	-	ordinary	0	0	ok	SELECT token_value FROM api_tokens WHERE user_id = 1
+round4	pw-new-old	mysql	-	ordinary	0	1	known-fp	UPDATE users SET password_new = password_old WHERE id = 1
+round4	from-alias	mysql	-	ordinary	0	0	ok	SELECT * FROM password_test t1 JOIN users u ON u.id = t1.user_id
+round4	rename	postgres	-	ordinary	0	0	ok	ALTER TABLE users RENAME COLUMN password TO password_old
+round4	add-col	postgres	-	ordinary	0	0	ok	ALTER TABLE users ADD COLUMN password_v2 varchar(255)
+round4	secret-base-col	mysql	-	ordinary	0	0	ok	SELECT secret_base64 FROM keys WHERE id = 7
+round4	where-token-val	postgres	-	ordinary	0	0	ok	SELECT * FROM api_tokens WHERE token_value IS NULL
+round4	drop	mysql	-	ordinary	0	0	ok	DROP TABLE IF EXISTS password_backup
+round4	coalesce	postgres	-	ordinary	0	0	ok	SELECT COALESCE(password_new, password_old) FROM users
+round4	pw-old-eq	postgres	-	ordinary	0	0	ok	UPDATE users SET password_old = password WHERE id = 1
+round4	token-v2-eq	mysql	-	ordinary	0	1	known-fp	SELECT * FROM api_tokens WHERE token_v2 = 'abc123'
+round4	token-eq	mysql	-	ordinary	1	1	known-fp	SELECT * FROM api_tokens WHERE token = 'abc123'
+round4	api-key-prose	mysql	-	ordinary	0	0	ok	-- The API key is stored in vault, see ops wiki\nSELECT 1
+round4	secret-key-prose	mysql	-	ordinary	0	0	ok	-- secret key rotation runs monthly\nSELECT 1
+round4	api-key-col	mysql	-	ordinary	0	0	ok	ALTER TABLE partners ADD COLUMN `api key` varchar(64)
+round4	api-key-quoted	postgres	-	ordinary	0	0	ok	SELECT "api key" FROM partners
+round4	comment-api-key	mysql	-	ordinary	0	0	ok	CREATE TABLE partners (id int, api_key varchar(64) COMMENT 'API key for the partner')
+round4	access-key-n	mysql	-	ordinary	0	0	ok	-- access key 2 is the backup one\nSELECT 1
+round4	private-key-prose	mysql	-	ordinary	0	0	ok	-- private key lives in the HSM\nSELECT 1
+round4	api-keys-table	mysql	-	ordinary	0	0	ok	-- api keys table cleanup\nDELETE FROM api_keys WHERE revoked_at < now()
+round4	api-key-is	mysql	-	ordinary	0	0	ok	-- api key is required for partner calls\nSELECT 1
+round4	secret-key-v2	mysql	-	ordinary	0	0	ok	-- secret key v2 rollout\nSELECT 1
+round4	label	mysql	-	ordinary	0	0	ok	-- <label for="password">Password</label>\nSELECT 1
+round4	input	mysql	-	ordinary	0	0	ok	-- <input type="password" name="password">\nSELECT 1
+round4	th	mysql	-	ordinary	0	0	ok	-- <th name="password">Password</th>\nSELECT 1
+round4	field-odoo	mysql	-	ordinary	1	1	known-fp	-- <field name="password" password="True"/>\nSELECT 1
+round4	prop-placeholder	mysql	-	ordinary	0	0	ok	-- <property name="hibernate.connection.password">${DB_PASSWORD}</property>\nSELECT 1
+round4	pw-empty	mysql	-	ordinary	0	0	ok	-- <password></password>\nSELECT 1
+round4	pw-self	mysql	-	ordinary	0	0	ok	-- <password/>\nSELECT 1
+round4	jinja	mysql	-	ordinary	0	1	ok	-- password={{ db_password }}\nSELECT 1
+round4	gotmpl	mysql	-	ordinary	0	1	ok	-- PASSWORD={{.Password}}\nSELECT 1
+round4	gha	mysql	-	ordinary	0	0	ok	-- password: ${{ secrets.DB_PASSWORD }}\nSELECT 1
+round4	pyfmt	mysql	-	ordinary	1	1	ok	-- password=%(password)s\nSELECT 1
+round4	fmt	mysql	-	ordinary	0	1	ok	-- password={password}\nSELECT 1
+round4	json-schema	mysql	-	ordinary	0	0	ok	{"password": {"type": "string", "minLength": 8}}
+round4	idx	mysql	-	ordinary	0	1	ok	-- password={0}\nSELECT 1
+round4	npm	mysql	-	ordinary	0	0	ok	-- npm:lodash@4.17.21\nSELECT 1
+round4	img	mysql	-	ordinary	0	0	ok	-- image: postgres:16@sha256:3f1e7b9c0d2a\nSELECT 1
+round4	img2	mysql	-	ordinary	0	0	ok	-- node:20-alpine@sha256:0a1b2c3d4e5f\nSELECT 1
+round4	redis-lock	mysql	-	ordinary	0	1	known-fp	-- lock:job42@worker1\nSELECT 1
+round4	time	mysql	-	ordinary	0	0	ok	-- runs daily 10:30@UTC\nSELECT 1
+round4	cid	mysql	-	ordinary	0	1	known-fp	-- cid:image001@01D9A2B3\nSELECT 1
+round4	purl	mysql	-	ordinary	0	0	ok	-- pkg:npm/lodash@4.17.21\nSELECT 1
+round4	fmt-go	mysql	-	ordinary	1	1	ok	-- fmt.Sprintf("%s:%s@tcp(%s)/%s", user, pass, host, db)\nSELECT 1
+round4	env-tmpl	mysql	-	ordinary	1	1	ok	-- DATABASE_URL=${DB_USER}:${DB_PASS}@db:5432/app\nSELECT 1
+round4	dollar-vars	mysql	-	ordinary	0	1	ok	-- $USER:$PASS@db:5432\nSELECT 1
+round4	angle	mysql	-	ordinary	0	0	ok	-- <user>:<password>@<host>:3306\nSELECT 1
+round4	stars	mysql	-	ordinary	0	0	ok	-- root:****@db:3306\nSELECT 1
+round4	xxx	mysql	-	ordinary	0	0	ok	-- root:xxx@db:3306\nSELECT 1
+round4	literal-words	mysql	-	ordinary	0	0	ok	-- user:password@host\nSELECT 1
+round4	git-scp	mysql	-	ordinary	0	0	ok	-- git@github.com:org/repo.git\nSELECT 1
+round4	version-at	mysql	-	ordinary	0	1	known-fp	-- v1:build42@ci\nSELECT 1
+round4	cjk-md5-dou	mysql	-	ordinary	0	1	ok	-- 密码都是 md5 加密的\nSELECT 1
+round4	cjk-bcrypt-gaiwei	mysql	-	ordinary	0	1	ok	-- 密码改为 bcrypt 哈希存储\nSELECT 1
+round4	cjk-sha-tongyi	mysql	-	ordinary	0	1	ok	-- 密码统一改成 sha256 存储\nSELECT 1
+round4	cjk-null	mysql	-	ordinary	0	1	ok	-- 密码设为 NULL 的用户需要重置\nSELECT 1
+round4	cjk-uid	mysql	-	ordinary	0	1	ok	-- 密码默认为 user_id 后六位\nSELECT 1
+round4	cjk-len	mysql	-	ordinary	0	0	ok	-- 密码改成 8 位以上\nSELECT 1
+round4	cjk-range	mysql	-	ordinary	0	0	ok	-- 密码设置为 6~20 位字母数字组合\nSELECT 1
+round4	cjk-shi-md5	mysql	-	ordinary	1	1	ok	-- 密码是 md5 加密的\nSELECT 1
+round4	cjk-comment-md5	mysql	-	ordinary	1	1	ok	CREATE TABLE u (pwd varchar(32) COMMENT '密码 md5 加密')
+round4	cjk-yijing	mysql	-	ordinary	0	1	ok	-- 密码已经是 hash 了\nSELECT 1
+round4	cjk-ye-required	mysql	-	ordinary	0	0	ok	-- 密码也是必填项\nSELECT 1
+round4	cjk-varchar	mysql	-	ordinary	0	0	ok	-- 密码字段改为 varchar(255)\nSELECT 1
+round4	cjk-gaicheng-varchar	mysql	-	ordinary	0	1	ok	-- 密码改成 varchar(255)\nSELECT 1
+round4	cjk-len16	mysql	-	ordinary	0	0	ok	-- 密码改成 16 位\nSELECT 1
+round4	sp-md5	mysql	-	ordinary	0	0	ok	SELECT id FROM users WHERE username = ? AND password = MD5(?)
+round4	sp-crypt	postgres	-	ordinary	0	0	ok	UPDATE users SET password = crypt($1, gen_salt('bf')) WHERE id = $2
+round4	sp-col	mysql	-	ordinary	1	1	known-fp	UPDATE users SET password = password_hash WHERE password IS NULL
+round4	sp-null	mysql	-	ordinary	0	0	ok	UPDATE users SET password = NULL WHERE id = 3
+round4	sp-empty	mysql	-	ordinary	0	0	ok	UPDATE users SET password = '' WHERE id = 3
+round4	sp-at	mysql	-	ordinary	0	0	ok	SELECT * FROM users WHERE password = @hash
+round4	sp-named	postgres	-	ordinary	0	0	ok	UPDATE users SET password = :new_hash WHERE id = :id
+round4	tight-md5-sp-args	mysql	-	ordinary	0	1	ok	SELECT id FROM users WHERE password=MD5(CONCAT(salt, ?))
+round4	tight-dollar-cast	postgres	-	ordinary	0	1	ok	SELECT id FROM users WHERE password=$1::text
+round4	tight-in-string	mysql	-	ordinary	1	1	ok	INSERT INTO logs (msg) VALUES ('login failed for password=?')
+round4	redis-hset-tight	redis	-	ordinary	1	1	ok	HSET form:1 field password=?
+round4	redis-conn-string	redis	-	secret	1	1	ok	SET app:conn "host=db user=app password=@Z@Xk"
+round4	redis-tight	redis	-	secret	1	1	ok	SET app:dsn host=db;user=app;password=@Z@Xk
+round4	tight-real	mysql	-	secret	1	1	ok	-- password=@Z@Xk\nSELECT 1
+round4	tight-real-cs	mysql	-	secret	1	1	ok	-- Server=db;Database=shop;User Id=app;Password=@Z@Xk;\nSELECT 1

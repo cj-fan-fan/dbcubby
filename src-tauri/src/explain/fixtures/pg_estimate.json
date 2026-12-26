@@ -1,0 +1,21 @@
+[
+  {
+    "Plan": {
+      "Node Type": "Seq Scan",
+      "Parallel Aware": false,
+      "Async Capable": false,
+      "Relation Name": "orders",
+      "Schema": "public",
+      "Alias": "o",
+      "Startup Cost": 0.00,
+      "Total Cost": 145.00,
+      "Plan Rows": 470,
+      "Plan Width": 92,
+      "Output": ["id", "customer_id", "status", "ordered_at", "shipped_at", "total", "tracking_no", "meta"],
+      "Filter": "((o.total > '100'::numeric) AND (o.status = 'paid'::text))"
+    },
+    "Settings": {
+      "search_path": "explain_fixture, public"
+    }
+  }
+]

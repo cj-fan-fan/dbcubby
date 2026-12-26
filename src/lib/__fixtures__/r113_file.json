@@ -1,0 +1,361 @@
+{
+  "version": 1,
+  "last": {
+    "at": 1797170178970,
+    "durationMs": 2068,
+    "complete": true,
+    "appVersion": "1.13.0",
+    "kind": "postgres",
+    "database": "dbclient",
+    "checks": [
+      {
+        "check": "rls_disabled",
+        "status": "findings",
+        "checked": 2
+      },
+      {
+        "check": "rls_no_policy",
+        "status": "ok",
+        "checked": 2
+      },
+      {
+        "check": "rls_policy_always_true",
+        "status": "notChecked",
+        "reason": "locked",
+        "detail": "canceling statement due to lock timeout"
+      },
+      {
+        "check": "rls_policy_public_read",
+        "status": "notChecked",
+        "reason": "locked",
+        "detail": "canceling statement due to lock timeout"
+      },
+      {
+        "check": "rls_bypass_view",
+        "status": "ok",
+        "checked": 0
+      },
+      {
+        "check": "rls_bypass_function",
+        "status": "ok",
+        "checked": 0
+      },
+      {
+        "check": "no_primary_key",
+        "status": "ok",
+        "checked": 2
+      },
+      {
+        "check": "fk_without_index",
+        "status": "ok",
+        "checked": 2
+      },
+      {
+        "check": "seq_scan_heavy",
+        "status": "ok",
+        "checked": 2
+      },
+      {
+        "check": "trust_auth",
+        "status": "ok",
+        "checked": 6,
+        "facts": {
+          "localTrust": 6
+        }
+      },
+      {
+        "check": "superuser_account",
+        "status": "findings"
+      },
+      {
+        "check": "default_password",
+        "status": "findings"
+      },
+      {
+        "check": "public_exposed",
+        "status": "ok",
+        "notes": [
+          "local"
+        ]
+      },
+      {
+        "check": "no_tls",
+        "status": "ok",
+        "notes": [
+          "local"
+        ]
+      },
+      {
+        "check": "plaintext_password",
+        "status": "findings",
+        "checked": 1,
+        "total": 2,
+        "notes": [
+          "partial"
+        ],
+        "facts": {
+          "failed": 1
+        }
+      },
+      {
+        "check": "personal_data",
+        "status": "ok",
+        "checked": 0,
+        "total": 2,
+        "notes": [
+          "capped"
+        ]
+      },
+      {
+        "check": "no_local_snapshot",
+        "status": "ok",
+        "notes": [
+          "local_dev"
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "check": "rls_disabled",
+        "level": "danger",
+        "target": {
+          "schema": "public",
+          "table": "r113_lk2"
+        },
+        "facts": {
+          "anon": [
+            "SELECT",
+            "INSERT",
+            "UPDATE",
+            "DELETE"
+          ],
+          "authUid": true,
+          "authenticated": [
+            "SELECT",
+            "INSERT",
+            "UPDATE",
+            "DELETE"
+          ]
+        }
+      },
+      {
+        "check": "superuser_account",
+        "level": "warn",
+        "target": {
+          "setting": "dbclient"
+        },
+        "facts": {
+          "bypassrls": true,
+          "supabase": true,
+          "superuser": true
+        }
+      },
+      {
+        "check": "default_password",
+        "level": "warn",
+        "target": {},
+        "facts": {
+          "bind": "*",
+          "reach": "local"
+        }
+      },
+      {
+        "check": "plaintext_password",
+        "level": "danger",
+        "target": {
+          "schema": "public",
+          "table": "r113_lk2",
+          "column": "password"
+        },
+        "facts": {
+          "plain": 1,
+          "sampled": 1
+        }
+      }
+    ],
+    "serverVersion": "17.12",
+    "versionNum": 170012
+  },
+  "previous": {
+    "at": 1797170178893,
+    "durationMs": 71,
+    "complete": true,
+    "appVersion": "1.13.0",
+    "kind": "postgres",
+    "database": "dbclient",
+    "checks": [
+      {
+        "check": "rls_disabled",
+        "status": "findings",
+        "checked": 2
+      },
+      {
+        "check": "rls_no_policy",
+        "status": "ok",
+        "checked": 2
+      },
+      {
+        "check": "rls_policy_always_true",
+        "status": "ok",
+        "checked": 1
+      },
+      {
+        "check": "rls_policy_public_read",
+        "status": "ok",
+        "checked": 1
+      },
+      {
+        "check": "rls_bypass_view",
+        "status": "ok",
+        "checked": 0
+      },
+      {
+        "check": "rls_bypass_function",
+        "status": "ok",
+        "checked": 0
+      },
+      {
+        "check": "no_primary_key",
+        "status": "ok",
+        "checked": 2
+      },
+      {
+        "check": "fk_without_index",
+        "status": "ok",
+        "checked": 2
+      },
+      {
+        "check": "seq_scan_heavy",
+        "status": "ok",
+        "checked": 2
+      },
+      {
+        "check": "trust_auth",
+        "status": "ok",
+        "checked": 6,
+        "facts": {
+          "localTrust": 6
+        }
+      },
+      {
+        "check": "superuser_account",
+        "status": "findings"
+      },
+      {
+        "check": "default_password",
+        "status": "findings"
+      },
+      {
+        "check": "public_exposed",
+        "status": "ok",
+        "notes": [
+          "local"
+        ]
+      },
+      {
+        "check": "no_tls",
+        "status": "ok",
+        "notes": [
+          "local"
+        ]
+      },
+      {
+        "check": "plaintext_password",
+        "status": "findings",
+        "checked": 2,
+        "total": 2
+      },
+      {
+        "check": "personal_data",
+        "status": "ok",
+        "checked": 0,
+        "total": 2,
+        "notes": [
+          "capped"
+        ]
+      },
+      {
+        "check": "no_local_snapshot",
+        "status": "ok",
+        "notes": [
+          "local_dev"
+        ]
+      }
+    ],
+    "findings": [
+      {
+        "check": "rls_disabled",
+        "level": "danger",
+        "target": {
+          "schema": "public",
+          "table": "r113_lk2"
+        },
+        "facts": {
+          "anon": [
+            "SELECT",
+            "INSERT",
+            "UPDATE",
+            "DELETE"
+          ],
+          "authUid": true,
+          "authenticated": [
+            "SELECT",
+            "INSERT",
+            "UPDATE",
+            "DELETE"
+          ]
+        }
+      },
+      {
+        "check": "superuser_account",
+        "level": "warn",
+        "target": {
+          "setting": "dbclient"
+        },
+        "facts": {
+          "bypassrls": true,
+          "supabase": true,
+          "superuser": true
+        }
+      },
+      {
+        "check": "default_password",
+        "level": "warn",
+        "target": {},
+        "facts": {
+          "bind": "*",
+          "reach": "local"
+        }
+      },
+      {
+        "check": "plaintext_password",
+        "level": "danger",
+        "target": {
+          "schema": "public",
+          "table": "r113_lk",
+          "column": "password"
+        },
+        "facts": {
+          "plain": 1,
+          "sampled": 1
+        }
+      },
+      {
+        "check": "plaintext_password",
+        "level": "danger",
+        "target": {
+          "schema": "public",
+          "table": "r113_lk2",
+          "column": "password"
+        },
+        "facts": {
+          "plain": 1,
+          "sampled": 1
+        }
+      }
+    ],
+    "serverVersion": "17.12",
+    "versionNum": 170012
+  },
+  "ignored": []
+}

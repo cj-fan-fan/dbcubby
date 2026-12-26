@@ -1,0 +1,186 @@
+{
+  "limit": 50,
+  "query": "/* select#1 */ select `o`.`id` AS `id`,(/* select#2 */ select count(0) from `dbclient`.`order_items` `i` where (`i`.`order_id` = `o`.`id`)) AS `n` from `dbclient`.`orders` `o` where (`o`.`total` > (/* select#3 */ select avg(`dbclient`.`orders`.`total`) from `dbclient`.`orders`)) union all /* select#4 */ select `dbclient`.`customers`.`id` AS `id`,0 AS `0` from `dbclient`.`customers` where (`dbclient`.`customers`.`city` = 'Berlin') limit 50",
+  "inputs": [
+    {
+      "inputs": [
+        {
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "alias": "o",
+                  "operation": "Table scan on o",
+                  "table_name": "orders",
+                  "access_type": "table",
+                  "actual_rows": 113.0,
+                  "schema_name": "dbclient",
+                  "actual_loops": 1,
+                  "used_columns": [
+                    "id",
+                    "total"
+                  ],
+                  "estimated_rows": 5080.0,
+                  "actual_last_row_ms": 0.047048,
+                  "actual_first_row_ms": 0.044334,
+                  "estimated_total_cost": 177.316397190094
+                },
+                {
+                  "inputs": [
+                    {
+                      "operation": "Table scan on orders",
+                      "table_name": "orders",
+                      "access_type": "table",
+                      "actual_rows": 5000.0,
+                      "schema_name": "dbclient",
+                      "actual_loops": 1,
+                      "used_columns": [
+                        "total"
+                      ],
+                      "estimated_rows": 5080.0,
+                      "actual_last_row_ms": 0.270549,
+                      "actual_first_row_ms": 0.015833,
+                      "estimated_total_cost": 516.0
+                    }
+                  ],
+                  "heading": "Select #3 (subquery in condition; run only once)",
+                  "subquery": true,
+                  "cacheable": true,
+                  "functions": [
+                    "avg(orders.total)"
+                  ],
+                  "operation": "Aggregate: avg(orders.total)",
+                  "access_type": "aggregate",
+                  "actual_rows": 1.0,
+                  "actual_loops": 1,
+                  "estimated_rows": 1.0,
+                  "subquery_location": "condition",
+                  "actual_last_row_ms": 0.386169,
+                  "actual_first_row_ms": 0.386169,
+                  "estimated_total_cost": 1024.0
+                }
+              ],
+              "condition": "(o.total > (select #3))",
+              "operation": "Filter: (o.total > (select #3))",
+              "access_type": "filter",
+              "actual_rows": 50.0,
+              "actual_loops": 1,
+              "estimated_rows": 1693.16397190094,
+              "actual_last_row_ms": 0.462591,
+              "actual_first_row_ms": 0.456629,
+              "estimated_total_cost": 177.316397190094,
+              "inputs_from_select_list": [
+                {
+                  "inputs": [
+                    {
+                      "alias": "i",
+                      "covering": true,
+                      "operation": "Covering index lookup on i using PRIMARY (order_id=o.id)",
+                      "index_name": "PRIMARY",
+                      "table_name": "order_items",
+                      "access_type": "index",
+                      "actual_rows": 3.2,
+                      "schema_name": "dbclient",
+                      "actual_loops": 50,
+                      "used_columns": [
+                        "order_id"
+                      ],
+                      "estimated_rows": 2.6825363636016846,
+                      "lookup_condition": "order_id=o.id",
+                      "index_access_type": "index_lookup",
+                      "actual_last_row_ms": 0.0006208800000000001,
+                      "actual_first_row_ms": 0.00049248,
+                      "estimated_total_cost": 0.5194835606025674
+                    }
+                  ],
+                  "heading": "Select #2 (subquery in projection; dependent)",
+                  "subquery": true,
+                  "dependent": true,
+                  "functions": [
+                    "count(0)"
+                  ],
+                  "operation": "Aggregate: count(0)",
+                  "access_type": "aggregate",
+                  "actual_rows": 1.0,
+                  "actual_loops": 50,
+                  "estimated_rows": 1.0,
+                  "subquery_location": "projection",
+                  "actual_last_row_ms": 0.0007658200000000001,
+                  "actual_first_row_ms": 0.0007482999999999999,
+                  "estimated_total_cost": 0.7877371969627358
+                }
+              ]
+            }
+          ],
+          "operation": "Stream results",
+          "access_type": "stream",
+          "actual_rows": 50.0,
+          "actual_loops": 1,
+          "estimated_rows": 1693.16397190094,
+          "actual_last_row_ms": 0.515337,
+          "actual_first_row_ms": 0.471544,
+          "estimated_total_cost": 177.316397190094
+        },
+        {
+          "inputs": [
+            {
+              "inputs": [
+                {
+                  "operation": "Table scan on customers",
+                  "table_name": "customers",
+                  "access_type": "table",
+                  "actual_rows": null,
+                  "schema_name": "dbclient",
+                  "actual_loops": null,
+                  "used_columns": [
+                    "id",
+                    "city"
+                  ],
+                  "estimated_rows": 2000.0,
+                  "actual_last_row_ms": null,
+                  "actual_first_row_ms": null,
+                  "estimated_total_cost": 203.25
+                }
+              ],
+              "condition": "(customers.city = 'Berlin')",
+              "operation": "Filter: (customers.city = 'Berlin')",
+              "access_type": "filter",
+              "actual_rows": null,
+              "actual_loops": null,
+              "estimated_rows": 200.00000298023224,
+              "actual_last_row_ms": null,
+              "actual_first_row_ms": null,
+              "estimated_total_cost": 203.25
+            }
+          ],
+          "operation": "Stream results",
+          "access_type": "stream",
+          "actual_rows": null,
+          "actual_loops": null,
+          "estimated_rows": 200.00000298023224,
+          "actual_last_row_ms": null,
+          "actual_first_row_ms": null,
+          "estimated_total_cost": 203.25
+        }
+      ],
+      "operation": "Append",
+      "access_type": "append",
+      "actual_rows": 50.0,
+      "actual_loops": 1,
+      "estimated_rows": 1893.1639748811722,
+      "actual_last_row_ms": 0.521751,
+      "actual_first_row_ms": 0.476544,
+      "estimated_total_cost": 380.566397190094
+    }
+  ],
+  "operation": "Limit: 50 row(s)",
+  "query_type": "select",
+  "access_type": "limit",
+  "actual_rows": 50.0,
+  "actual_loops": 1,
+  "limit_offset": 0,
+  "estimated_rows": 50.0,
+  "actual_last_row_ms": 0.531753,
+  "actual_first_row_ms": 0.48537899999999995,
+  "estimated_total_cost": 380.566397190094
+}

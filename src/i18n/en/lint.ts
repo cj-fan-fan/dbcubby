@@ -1,0 +1,31 @@
+import type zh from "../zh/lint";
+import type { Strings } from "../types";
+
+export default {
+  danger: "Danger",
+  joinMayMatchSeveralRows: "JOIN {b} may match several rows per row",
+  isntUniqueOneRowLeft: "{b} isn’t unique on {cols}: one row on the left may match several of its rows, so the result gets more rows. If you want the detail rows, ignore this.",
+  countsRowsAfterJOIN: "{fn}(*) counts the rows after the JOIN",
+  columnsUsedCountedMoreThan: "Columns of {r} used by {fn} are counted more than once",
+  joinRepeatsRows: "JOIN {many} repeats the rows of {r}, {why}",
+  isntUniqueNotPrimaryKey: "{many} isn’t unique on {list} (not a primary key, unique key, or the “one” side of a relation), so one row of {r} matches several of its rows and SUM / AVG / COUNT results are inflated. Summarize by the join columns in a subquery first, then JOIN, or use COUNT(DISTINCT …).",
+  caseWHENNULLNeverTrue: "CASE … WHEN NULL is never true",
+  simpleCASEComparesComparingNULL: "A simple CASE compares with =, and comparing with NULL gives NULL (not true), so this branch is never reached. Write CASE WHEN x IS NULL THEN … instead.",
+  nullNeverTrue: "{text} NULL is never true",
+  comparingNULLGivesNULLNot: "Comparing with NULL gives NULL (not true), so this condition {effect}. To find empty values write IS {not}NULL.",
+  neverSelectsRow: "never selects a row",
+  notSubqueryNULL: "{name} in the NOT IN subquery can be NULL",
+  allowsNULLIfSubqueryReturns: "{table}.{name} allows NULL: if the subquery returns a single NULL, NOT IN selects no rows. Use NOT EXISTS, or add WHERE {name} IS NOT NULL in the subquery.",
+  isntGROUPIsntAggregated: "{qualifier}{name} isn’t in GROUP BY and isn’t aggregated",
+  databaseDoesntHaveONLYFULL: "This database doesn’t have ONLY_FULL_GROUP_BY on: its value in each group comes from an arbitrary row, maybe not the one you want. Add it to GROUP BY, or make it explicit with MAX() / ANY_VALUE().",
+  betweensUpperBoundJustDate: "BETWEEN’s upper bound is just a date and misses the day {value}",
+  equals000000So: "{name} is {type}, and '{value}' equals '{value} 00:00:00', so nothing after midnight that day counts. Use >= '{value2}' AND < the next day.",
+  dateTakenSessionTimeZone: "Date of {name} taken in the session time zone",
+  hasTimeZoneConvertingDate: "{name} has a time zone ({dataType}); converting to a date splits days by this connection’s TimeZone setting, so another session may get different results. {name} >= '… 00:00+08' AND {name} < 'next day 00:00+08' is more reliable and can use indexes.",
+  hasNoTimeZoneRead: "'{value}' has no time zone and is read in the session time zone",
+  hasTimeZoneButDoesnt: "{name} has a time zone ({dataType}), but '{value}' doesn’t, so it’s converted with this connection’s TimeZone setting. On another machine or session the result may differ; adding the time zone, like '{value}+08', is more reliable.",
+  hasAboutRowsNoWHERE: "{table} has about {rows, plural, one {# row} other {# rows}}, with no WHERE and no LIMIT",
+  readsWholeTableOnlyFirst: "This reads the whole table. Only the first part of the result is shown, but the database still scans it all; a condition or LIMIT is much faster.",
+  changesEveryRowWholeTable: "Changes every row of the whole table. You’ll be asked again when it runs.",
+  verbReason: "{verb}: {reason}",
+} satisfies Strings<typeof zh>;

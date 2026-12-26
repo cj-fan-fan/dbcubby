@@ -1,0 +1,33 @@
+{
+  "db": "mongodb",
+  "scenarios": [
+    {
+      "scenario": "unique",
+      "expect": "uniqueDoc",
+      "error": {
+        "kind": "query",
+        "message": "E11000 duplicate key error collection: n115_plain.u index: _id_ dup key: { _id: 1 }",
+        "code": "11000"
+      }
+    },
+    {
+      "scenario": "check",
+      "expect": "check",
+      "error": {
+        "kind": "query",
+        "message": "Document failed validation",
+        "code": "121"
+      }
+    },
+    {
+      "scenario": "badQuery",
+      "expect": "mongoBadValue",
+      "error": {
+        "kind": "query",
+        "message": "unknown top level operator: $nope. If you have a field name that starts with a '$' symbol, consider using $getField or $setField.",
+        "code": "2 BadValue"
+      }
+    }
+  ],
+  "replies": []
+}

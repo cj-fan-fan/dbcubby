@@ -1,0 +1,33 @@
+import type zh from "../zh/misc";
+import type { Strings } from "../types";
+
+export default {
+  verbTargetsReason: "{verb}{what}: {reason}",
+  noteNotifyWhenTaskFails: " Note: “Notify when a task fails” above is off now, so nothing is sent when a task fails.",
+  alreadyNotificationCenter: "it’s already in Notification Center",
+  systemAccepted: "the system accepted it",
+  notificationButAppsNotificationStyle: "The notification {where}, but this app’s notification style in System Settings is “None” or alerts are off, so no banner appears; it can only be seen in Notification Center.{off}",
+  sentBannerShouldHaveAppeared: "Sent; {where}. A banner should have appeared at the top right; if not, Focus is probably on or the screen is being shared, in which case macOS only puts notifications in Notification Center.{off}",
+  systemAcceptedNotificationButIsnt: "The system accepted the notification, but it isn’t in Notification Center: “Show in Notification Center” may be off, or Focus is on.{off}",
+  notSentChoseNotAllow: "Not sent: you chose not to allow it in the system prompt just now. To get task failure notifications, turn on DBCubby in System Settings › Notifications.",
+  notSentSystemSettingsDoesnt: "Not sent: System Settings doesn’t allow DBCubby to send notifications. Turn it on in System Settings › Notifications.",
+  notSentDevBuildNpm: "Not sent: the dev build (npm run tauri dev) isn’t a packaged .app, and macOS doesn’t let it send notifications. Only the packaged app can.",
+  notSentSystemRefusedSaying: "Not sent: the system refused, saying “{error}”.",
+  unknownError: "unknown error",
+  red: "Red",
+  orange: "Orange",
+  yellow: "Yellow",
+  green: "Green",
+  teal: "Teal",
+  blue: "Blue",
+  purple: "Purple",
+  gray: "Gray",
+  development: "Development",
+  test: "Test",
+  renamedTitle: "{old} is now called {app}",
+  renamedMessage: "Your connections, passwords, history and backups are all still here. The old {old} is still in {paths}; you can delete it when you no longer need it.",
+  renamedTools: "Not just yet: the old app’s path is still in the configuration of {tools}, and connecting from there may fail once it’s deleted.",
+  renamedUpdateTools: "Update It",
+  renamedReveal: "Show in Finder",
+  renamedRunning: "The old {old} is open too. It uses the same connections and settings as {app}, so with both open the last one to save overwrites the other. Quit {old}, then reopen {app}.",
+} satisfies Strings<typeof zh>;

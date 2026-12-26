@@ -1,0 +1,88 @@
+{
+  "db": "mysql",
+  "scenarios": [
+    {
+      "scenario": "unique",
+      "expect": "unique",
+      "error": {
+        "kind": "query",
+        "message": "Doppelter Eintrag 'a@example.com' für Schlüssel 'n115_plain_p.email'",
+        "code": "1062 (23000)"
+      }
+    },
+    {
+      "scenario": "notNull",
+      "expect": "notNull",
+      "error": {
+        "kind": "query",
+        "message": "Feld 'email' darf nicht NULL sein",
+        "code": "1048 (23000)"
+      }
+    },
+    {
+      "scenario": "fkMissing",
+      "expect": "fkMissing",
+      "error": {
+        "kind": "query",
+        "message": "Kann Kind-Zeile nicht hinzufügen oder aktualisieren: eine Fremdschlüsselbedingung schlägt fehl (`dbclient`.`n115_plain_c`, CONSTRAINT `n115_plain_c_ibfk_1` FOREIGN KEY (`p_id`) REFERENCES `n115_plain_p` (`id`))",
+        "code": "1452 (23000)"
+      }
+    },
+    {
+      "scenario": "fkInUse",
+      "expect": "fkInUse",
+      "error": {
+        "kind": "query",
+        "message": "Kann Eltern-Zeile nicht löschen oder aktualisieren: eine Fremdschlüsselbedingung schlägt fehl (`dbclient`.`n115_plain_c`, CONSTRAINT `n115_plain_c_ibfk_1` FOREIGN KEY (`p_id`) REFERENCES `n115_plain_p` (`id`))",
+        "code": "1451 (23000)"
+      }
+    },
+    {
+      "scenario": "badValue",
+      "expect": "badValue",
+      "error": {
+        "kind": "query",
+        "message": "Falscher integer-Wert: 'abc' für Feld 'age' in Zeile 1",
+        "code": "1366 (HY000)"
+      }
+    },
+    {
+      "scenario": "outOfRange",
+      "expect": "outOfRange",
+      "error": {
+        "kind": "query",
+        "message": "Out of range value for column 'small' at row 1",
+        "code": "1264 (22003)"
+      }
+    },
+    {
+      "scenario": "syntax",
+      "expect": "syntax",
+      "error": {
+        "kind": "query",
+        "message": "Fehler in der SQL-Syntax. Bitte die korrekte Syntax im Handbuch nachschlagen bei 'SELEC 1' in Zeile 1",
+        "code": "1064 (42000)"
+      }
+    },
+    {
+      "scenario": "noTable",
+      "expect": "noTable",
+      "error": {
+        "kind": "query",
+        "message": "Tabelle 'dbclient.n115_plain_nope' existiert nicht",
+        "code": "1146 (42S02)"
+      }
+    },
+    {
+      "scenario": "noColumn",
+      "expect": "noColumn",
+      "error": {
+        "kind": "query",
+        "message": "Unbekanntes Tabellenfeld 'nope' in field list",
+        "code": "1054 (42S22)"
+      }
+    }
+  ],
+  "replies": [],
+  "language": "de"
+}

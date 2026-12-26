@@ -1,0 +1,29 @@
+# The key that signs updates, and the signing itself (1.18.0). For the owner's own Terminal, by
+# scripts/update-key.sh and scripts/update-sign.sh; not part of the app. No network: nothing here
+# depends on anything that could open a connection.
+[package]
+name = "update-signer"
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+
+[workspace]
+
+[dependencies]
+core-foundation = "0.10"
+getrandom = "0.4"
+libc = "0.2"
+minisign = "0.11.0"
+minisign-verify = "0.3.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+zeroize = "1"
+
+[profile.release]
+strip = true
+
+# Tests open several keys, and that is made slow on purpose.
+[profile.dev.package."*"]
+opt-level = 3
