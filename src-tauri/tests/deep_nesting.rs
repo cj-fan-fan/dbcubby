@@ -8,8 +8,9 @@
 //! read in a child process of this test binary, and the reader it was in is told by name.
 
 use std::collections::{HashMap, HashSet};
-use std::io::Write;
+use std::io::{BufRead, BufReader, Write};
 use std::process::Command;
+use std::sync::mpsc::RecvTimeoutError;
 use std::time::{Duration, Instant};
 
 use db_client_lib::agent::guard::sql::{self as guard, Backslash, Dialect};
@@ -244,7 +245,10 @@ fn limit() -> Duration {
     if cfg!(debug_assertions) { Duration::from_secs(15) } else { Duration::from_secs(2) }
 }
 
-/// How long a child may run before the reader it is in counts as stuck.
+/// How long one reader may read one text, from when the child says it started it, before it
+/// counts as stuck: four times [`limit`] in a test build. Timed for each reader by itself: a child
+/// reads with every reader in turn, and on a slow machine their times added up went past it with
+/// none of them slow.
 const STUCK: Duration = Duration::from_secs(60);
 
 #[derive(Default)]
@@ -272,22 +276,43 @@ fn run_case(p: usize, n: usize, closed: bool, in_where: bool, found: &std::sync:
             .stderr(std::process::Stdio::piped())
             .spawn()
             .unwrap();
-        let t0 = Instant::now();
-        let mut stuck = false;
-        while child.try_wait().unwrap().is_none() {
-            if t0.elapsed() > STUCK {
-                stuck = true;
-                let _ = child.kill();
-                break;
+        // The child's lines as they come: the clock starts again at each reader.
+        let (tx, rx) = std::sync::mpsc::channel();
+        let stdout = child.stdout.take().unwrap();
+        // Only passes lines on: no text in either language is made there.
+        #[allow(clippy::disallowed_methods)]
+        let reading = std::thread::spawn(move || {
+            for line in BufReader::new(stdout).lines().map_while(Result::ok) {
+                let _ = tx.send(line);
             }
-            std::thread::sleep(Duration::from_millis(50));
+        });
+        let mut lines = Vec::new();
+        let mut since = Instant::now();
+        let mut stuck = false;
+        loop {
+            match rx.recv_timeout(Duration::from_millis(50)) {
+                Ok(line) => {
+                    if line.contains("START ") || line.contains("DONE ") {
+                        since = Instant::now();
+                    }
+                    lines.push(line);
+                }
+                Err(RecvTimeoutError::Timeout) if since.elapsed() > STUCK => {
+                    stuck = true;
+                    let _ = child.kill();
+                    break;
+                }
+                Err(RecvTimeoutError::Timeout) => {}
+                Err(RecvTimeoutError::Disconnected) => break,
+            }
         }
         let out = child.wait_with_output().unwrap();
-        let stdout = String::from_utf8_lossy(&out.stdout);
+        reading.join().unwrap();
+        lines.extend(rx.try_iter());
         let mut started: Option<String> = None;
         let mut f = found.lock().unwrap_or_else(|e| e.into_inner());
         // (The test harness writes `test child_case ... ` before the first line.)
-        for line in stdout.lines() {
+        for line in &lines {
             if let Some(name) = line.split_once("START ").map(|(_, n)| n) {
                 started = Some(name.to_owned());
             } else if let Some(rest) = line.split_once("DONE ").map(|(_, r)| r) {

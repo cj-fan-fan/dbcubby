@@ -77,6 +77,8 @@ cargo test -- --ignored keychain_roundtrip      # 可选：会读写登录钥匙
 
 Mac 上编 debug 版（`cargo test`、`cargo build`）时，链接可能打出一行 `ld: warning: … __eh_frame section too large …`。这只是链接器的警告：测试照常跑完，结果不受影响；release 版没有这行，安装包也不受影响。
 
+GitHub 上跑 CI 的机器只有 3 核，算得慢，定时器也慢：SQLite 的“等 5 秒”是把每次要睡的时间加起来算的，那里每次都睡过头，实际超过 6.5 秒。所以测试里不要拿测试自己的钟去对程序里的等待（比如“过 6.5 秒放开文件”，程序那边可能还在等），改成等同一种事情：例如另开一个连接去等同一个文件，等的时间比程序的长一些（比如多 2.5 秒），它放弃的时候程序那边早已放弃了。本机可以放慢了跑，看出这类问题：`RUST_TEST_THREADS=3 taskpolicy -c utility cargo test --no-fail-fast`，再用 `taskpolicy -b` 代替 `taskpolicy -c utility` 跑一次更慢的。CI 的两个 `cargo test` 也带 `--no-fail-fast`：一个测试程序没过，后面的照样跑，一次看到全部没过的。
+
 PostgreSQL / MySQL / Redis / MongoDB 集成测试只在设置了对应环境变量时运行，否则直接跳过（先按下一节启动测试库）：
 
 ```sh

@@ -257,6 +257,11 @@ fn the_version_is_typed() {
 }
 
 /// Ctrl+C while the dmg is mounted: it isn't afterwards, and the folder in /tmp is gone.
+///
+/// The dmg is mounted for a moment only. It is looked for over and over without sleeping in
+/// between, the terminal read as it fills: a sleep of a few milliseconds can last a fifth of a
+/// second on a slow or busy machine, and the moment went by unseen there. Looking is work, like
+/// what the tool does while the dmg is mounted, so a slow machine slows both alike.
 #[test]
 fn stopped_while_the_dmg_is_mounted() {
     let d = folder("stopped");
@@ -267,14 +272,19 @@ fn stopped_while_the_dmg_is_mounted() {
     let mut s = Shell::new();
     let mounted = || fs::read_dir("/private/tmp").unwrap().flatten().filter(|e| e.file_name().to_string_lossy().starts_with("dbcubby-sign.")).map(|e| e.path().join("dmg")).find(|p| p.join(format!("{name}.app")).exists());
     s.paste(&format!("$TOOL sign {} --test-only mac-arm64 --test-keychain {} --test-key {public}\n", d.display(), keychain.display()));
+    // Until it is seen, or the tool has gone past it: it asks for the version, or it has ended
+    // (the prompt again).
+    let gone_past = |s: &Shell| {
+        let screen = s.screen();
+        screen.contains("输入这一版的版本号") || screen.matches("READY> ").count() > 1
+    };
     let mut at = None;
-    for _ in 0..10_000 {
+    while at.is_none() {
         at = mounted();
-        if at.is_some() {
+        // The tool waits for a terminal that doesn't read.
+        if s.read_now() && gone_past(&s) {
             break;
         }
-        // The shell waits for a terminal that doesn't read.
-        s.wait(1);
     }
     s.paste("\x03");
     s.until("已取消");

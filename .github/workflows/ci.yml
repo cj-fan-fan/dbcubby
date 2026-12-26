@@ -69,15 +69,18 @@ jobs:
       - name: cargo build (app library)
         working-directory: src-tauri
         run: cargo test --locked --no-run --bins
+      # `--no-fail-fast` in both test steps: without it cargo stops at the first test program
+      # with a failing test, and the ones after it don't run at all; this way one run shows
+      # every test that fails.
       - name: cargo test (app)
         working-directory: src-tauri
-        run: cargo test --locked
+        run: cargo test --locked --no-fail-fast
       - name: cargo clippy (update signer)
         working-directory: tools/update-signer
         run: cargo clippy --locked --all-targets -- -D warnings
       - name: cargo test (update signer)
         working-directory: tools/update-signer
-        run: cargo test --locked
+        run: cargo test --locked --no-fail-fast
       - name: Disk space at the end
         if: always()
         run: |

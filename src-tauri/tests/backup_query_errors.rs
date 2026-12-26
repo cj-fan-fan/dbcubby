@@ -19,10 +19,12 @@ use std::time::{Duration, Instant};
 use async_trait::async_trait;
 use backup_common::*;
 use db_client_lib::backup::before::{self, Choice, Plan};
+use db_client_lib::backup::format::Rec;
 use db_client_lib::backup::scope;
+use db_client_lib::commands::query::ExecuteOutcome;
 use db_client_lib::drivers::*;
 use db_client_lib::error::{DbError, DbResult};
-use db_client_lib::value::QueryResult;
+use db_client_lib::value::{QueryResult, RawValue};
 
 async fn rel(env: &Env, sid: &str) -> Arc<dyn RelationalConnection> {
     env.state.session(sid).await.unwrap().relational().unwrap().clone()
@@ -189,19 +191,82 @@ async fn current_database_unreadable() {
     .await;
 }
 
-/// SQLite: another program holds the file (`BEGIN EXCLUSIVE`) longer than the wait for it. The
-/// look-up of the table fails, and so does the statement: it isn't run, and once the file is
-/// free the table is still there with its rows (it used to be taken for missing, and with
-/// `IF EXISTS` dropped without a backup as soon as the file was free). A database not attached
-/// is still no such table.
-#[tokio::test]
-async fn sqlite_file_held_by_another_program() {
-    let env = Env::new();
+/// A SQLite file of the test's own with a table `t` of two rows, and a connection to it.
+async fn two_rows(env: &Env) -> (std::path::PathBuf, String) {
     let file = env.dir.join(format!("held_{}.sqlite", short()));
     rusqlite::Connection::open(&file).unwrap().execute_batch("CREATE TABLE t (id INTEGER PRIMARY KEY, v TEXT); INSERT INTO t VALUES (1, 'a'), (2, 'b');").unwrap();
     let mut cfg = config(DbKind::Sqlite);
     cfg.file_path = Some(file.to_string_lossy().into_owned());
     let id = env.add(cfg, None).await;
+    (file, id)
+}
+
+/// Another program holding a SQLite file: `BEGIN EXCLUSIVE` on a connection of its own. Once
+/// [`Holder::start`] is sent, together with the statement under test, a plain connection waits
+/// `wait` for the file too, and the file is let go when that one has given up.
+///
+/// So the moment is one of SQLite's own waiting, not of the test's clock. SQLite adds up the
+/// sleeps it asks for while it waits for a file, and a slow machine oversleeps every one: the
+/// driver's 5 s took more than 6.5 s on a CI runner, and a clock in the test let go before the
+/// driver had given up. Both connections ask for the same sleeps, so they keep in step however
+/// slow the machine is.
+struct Holder {
+    start: std::sync::mpsc::Sender<()>,
+    thread: std::thread::JoinHandle<Duration>,
+}
+
+impl Holder {
+    fn take(file: &std::path::Path, wait: Duration) -> Holder {
+        let (held_tx, held_rx) = std::sync::mpsc::channel();
+        let (start, start_rx) = std::sync::mpsc::channel::<()>();
+        let path = file.to_owned();
+        let thread = std::thread::spawn(move || {
+            let held = rusqlite::Connection::open(&path).unwrap();
+            held.execute_batch("BEGIN EXCLUSIVE").unwrap();
+            let waiting = rusqlite::Connection::open(&path).unwrap();
+            waiting.busy_timeout(wait).unwrap();
+            held_tx.send(()).unwrap();
+            start_rx.recv().unwrap();
+            let started = Instant::now();
+            let e = waiting.query_row("SELECT count(*) FROM t", [], |r| r.get::<_, i64>(0)).expect_err("the file is held");
+            assert_eq!(e.sqlite_error_code(), Some(rusqlite::ErrorCode::DatabaseBusy), "{e}");
+            held.execute_batch("ROLLBACK").unwrap();
+            started.elapsed()
+        });
+        held_rx.recv().unwrap();
+        Holder { start, thread }
+    }
+
+    /// How long after [`Holder::start`] the file was let go.
+    async fn let_go(self) -> Duration {
+        tokio::task::spawn_blocking(move || self.thread.join().unwrap()).await.unwrap()
+    }
+}
+
+/// `DROP TABLE IF EXISTS t` while `held` holds the file: what it gave, how long it took to
+/// answer, and when the file was let go.
+async fn drop_while_held(tab: &Tab<'_>, held: Holder) -> (Result<ExecuteOutcome, DbError>, Duration, Duration) {
+    let started = Instant::now();
+    held.start.send(()).unwrap();
+    let r = tab.run_backup("DROP TABLE IF EXISTS t", Choice::Auto).await;
+    let answered = started.elapsed();
+    let let_go = held.let_go().await;
+    println!(
+        "answered after {answered:?}, file let go after {let_go:?}: {:?}",
+        r.as_ref().map(|o| o.results.len()).map_err(|e| (e.code.clone(), e.message.clone()))
+    );
+    (r, answered, let_go)
+}
+
+/// SQLite: another program holds the file (`BEGIN EXCLUSIVE`) longer than the driver waits for
+/// it (5 s). The look-up of the table fails, and so does the statement: it isn't run, and once
+/// the file is free the table is still there with its rows (it used to be taken for missing,
+/// and with `IF EXISTS` dropped without a backup as soon as the file was free). A database not
+/// attached is still no such table.
+#[tokio::test]
+async fn sqlite_file_held_by_another_program() {
+    let env = Env::new();
+    let (file, id) = two_rows(&env).await;
     let tab = env.tab(&id).await;
     assert_eq!(tab.rows("SELECT count(*) FROM t").await, [["2"]]);
 
@@ -212,29 +277,36 @@ async fn sqlite_file_held_by_another_program() {
     assert!(p.tables.is_empty() && !p.needs_decision, "{p:?}");
     drop(conn);
 
-    let (held_tx, held_rx) = std::sync::mpsc::channel();
-    let (free_tx, free_rx) = std::sync::mpsc::channel::<()>();
-    let path = file.clone();
-    let holder = std::thread::spawn(move || {
-        let c = rusqlite::Connection::open(&path).unwrap();
-        c.execute_batch("BEGIN EXCLUSIVE").unwrap();
-        held_tx.send(()).unwrap();
-        let _ = free_rx.recv();
-        c.execute_batch("ROLLBACK").unwrap();
-    });
-    held_rx.recv().unwrap();
-    let started = Instant::now();
-    let run = tab.run_backup("DROP TABLE IF EXISTS t", Choice::Auto);
-    // Freed once the look-up has given up (the driver waits 5 s for the file): the statement
-    // itself would go through then.
-    let free = async {
-        tokio::time::sleep(Duration::from_millis(6500)).await;
-        free_tx.send(()).unwrap();
-    };
-    let (r, ()) = tokio::join!(run, free);
-    holder.join().unwrap();
-    println!("after {:?}: {:?}", started.elapsed(), r.as_ref().map(|o| o.results.len()).map_err(|e| (e.code.clone(), e.message.clone())));
-    assert!(r.is_err(), "ran while the file was held");
+    // Let go 2.5 s (of SQLite's waiting) after the look-up has given up, half way into the 5 s
+    // the statement itself would wait for the file: run then, it would go through.
+    let (r, answered, let_go) = drop_while_held(&tab, Holder::take(&file, Duration::from_millis(7500))).await;
+    match &r {
+        Err(e) => assert_eq!(e.code.as_deref(), Some("SQLITE_BUSY"), "{e}"),
+        Ok(o) => panic!("ran while the file was held ({} results)", o.results.len()),
+    }
+    assert!(answered < let_go, "answered after the file was let go");
     assert_eq!(tab.rows("SELECT count(*) FROM t").await, [["2"]]);
     assert!(env.list(&id).is_empty());
+}
+
+/// The other half: the file is let go while the look-up still waits for it (after 1 s of the
+/// driver's 5). The look-up finds the table then, and it is backed up with both rows before it
+/// is dropped.
+#[tokio::test]
+async fn sqlite_file_let_go_while_the_look_up_waits() {
+    let env = Env::new();
+    let (file, id) = two_rows(&env).await;
+    let tab = env.tab(&id).await;
+    assert_eq!(tab.rows("SELECT count(*) FROM t").await, [["2"]]);
+
+    let (r, answered, let_go) = drop_while_held(&tab, Holder::take(&file, Duration::from_secs(1))).await;
+    r.unwrap_or_else(|e| panic!("{e} {:?}", e.code));
+    assert!(answered >= let_go, "answered while the file was held");
+    let list = env.list(&id);
+    assert_eq!(list.len(), 1);
+    assert_eq!(list[0].tables.iter().map(|x| (x.name.as_str(), x.rows)).collect::<Vec<_>>(), [("t", 2)]);
+    let rows: Vec<Vec<RawValue>> = env.read_all(&list[0]).into_iter().filter_map(|r| if let Rec::Rows(r) = r { Some(r) } else { None }).flatten().collect();
+    assert_eq!(rows, [[RawValue::Int(1), RawValue::Text("a".into())], [RawValue::Int(2), RawValue::Text("b".into())]]);
+    let gone = tab.run_backup("SELECT count(*) FROM t", Choice::Skip).await;
+    assert!(gone.as_ref().is_err_and(|e| e.message.contains("no such table")), "{:?}", gone.map(|o| o.results.len()));
 }

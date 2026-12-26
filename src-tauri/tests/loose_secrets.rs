@@ -584,13 +584,28 @@ fn a_large_draft_is_read_in_linear_time() {
         "eyJhbGciOiJIUzI1NiJ9.".repeat(512 * 1024 / 21),
         "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.ab ".repeat(512 * 1024 / 51),
     ];
-    // Ten times the work in debug builds is well under a second; a square would be minutes.
-    for text in &worst {
+    // Each in linear time: all of it takes about four times as long as its first quarter, where a
+    // square would take sixteen times (before the fixes here, minutes at these sizes). Measured
+    // against itself, not against a clock: on a slow machine (a CI runner, a busy computer) both
+    // are slow. Three tries, for a moment the machine stopped in one of them.
+    let read = |s: &str| {
         let t = std::time::Instant::now();
-        let _ = loose::find(text);
-        let _ = holds_secret(P, text);
-        let el = t.elapsed();
-        assert!(el < std::time::Duration::from_secs(3), "{:?}…: {el:?}", text.chars().take(20).collect::<String>());
+        let _ = loose::find(s);
+        let _ = holds_secret(P, s);
+        t.elapsed().as_secs_f64()
+    };
+    for text in &worst {
+        let mut quarter = text.len() / 4;
+        while !text.is_char_boundary(quarter) {
+            quarter -= 1;
+        }
+        let mut tried = Vec::new();
+        let linear = (0..3).any(|_| {
+            let (a, b) = (read(&text[..quarter]), read(text));
+            tried.push((a, b));
+            b < a * 8.0 + 0.05
+        });
+        assert!(linear, "{:?}…: the first quarter, then all of it: {tried:?} s", text.chars().take(20).collect::<String>());
     }
     // Twice the size takes about twice the time (not four times).
     let half: String = unit.repeat(256 * 1024 / unit.len());

@@ -155,6 +155,18 @@ impl Shell {
         }
     }
 
+    /// Reads what has come in, without waiting: whether anything did.
+    pub fn read_now(&mut self) -> bool {
+        let mut b = [0u8; 65536];
+        match self.pty.read(&mut b) {
+            Ok(n) if n > 0 => {
+                self.all.extend(&b[..n]);
+                true
+            }
+            _ => false,
+        }
+    }
+
     pub fn wait(&mut self, ms: u64) {
         let end = Instant::now() + Duration::from_millis(ms);
         while Instant::now() < end && self.read(end - Instant::now()) {}
